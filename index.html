@@ -47,6 +47,10 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #list.ddm .tabs{background:rgba(242,242,247,.94)}
 #dds{padding:4px 16px 28px}
 .hero{position:relative;border-radius:28px;background:linear-gradient(160deg,#ecdcdb 0%,#dcc1c0 45%,#cfb3b2 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 20px;min-height:420px;overflow:hidden;text-shadow:0 1px 3px rgba(120,70,70,.12)}
+.hero.bg{background-size:cover;background-position:center}
+.hero.bg::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.28))}
+.hero>*{position:relative}
+.bgp{width:100%;aspect-ratio:3/4;max-height:220px;border-radius:14px;background:#eee center/cover;margin-top:8px}
 .hp{display:flex;align-items:center;gap:18px}
 .hp button{position:relative;border-radius:50%}
 .hp img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.9);background:#e8dcdc;display:block}
@@ -270,7 +274,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-12';
+const KEY='aitalk.v1',VER='2026.12.14-13';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -507,15 +511,15 @@ function renderDD(){
   const up=[...ev.filter(e=>e.g>=0),...ms].sort((a,b)=>a.dt-b.dt);
   const old=ev.filter(e=>e.g<0).sort((a,b)=>b.dt-a.dt);
   const meImg=r.ddMe||S.set.myImg||DEF_AV,chImg=r.ddChar||av(r);
-  let h=`<div class="hero" id="hero">
+  let h=`<div class="hero${r.ddBg?' bg':''}" id="hero"${r.ddBg?` style="background-image:url('${r.ddBg}')"`:''}>
     <div class="hp"><button data-pic="me" aria-label="내 사진 바꾸기"><img src="${meImg}" alt=""></button><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.5.9-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg><button data-pic="char" aria-label="${esc(r.name)} 사진 바꾸기"><img src="${chImg}" alt=""></button></div>
-    <div class="hn">${esc(me)} & ${esc(r.name)}</div>
+    <div class="hn">${esc(r.ddMeName||me)} & ${esc(r.ddCharName||r.name)}</div>
     <div class="hl">${esc(r.dday.label||(d.past?'함께한 지':'디데이'))}</div>
     <div class="hb2">${d.past?`${d.n}<small>일</small>`:`D-${d.n}`}</div>
     <div class="hd">${ymd2(d.st)}${d.past?'부터':''}</div>
   </div>
   <input type="file" accept="image/*" id="ddPicF" hidden>
-  <p class="hint">사진을 누르면 디데이 전용 사진으로 바꿀 수 있어요</p>`;
+  <p class="hint">사진을 누르면 사진을, 카드의 다른 곳을 누르면 이름·문구·배경을 바꿀 수 있어요</p>`;
   if(rs.length>1)h+=`<div class="dh">디데이 고르기</div><div class="chips">${rs.map(x=>`<button data-room="${x.id}" class="${x===r?'on':''}">${esc(x.name)}</button>`).join('')}</div>`;
   const CHEV='<svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg>';
   const row=e=>{const tag=e.k==='c'?`button data-ev="${e.id}"`:'div';return `<${tag} class="li${e.g<0?' old':''}"><i class="ci">${emo(e.name)}</i><div class="tx"><span><b>${esc(e.name)}</b><small>${ymd2(e.dt)}${e.yearly?' · 매년':''}</small></span><em class="${e.g===0?'today':''}">${e.g===0?'오늘':e.g>0?'D-'+e.g:'D+'+(-e.g)}</em>${e.k==='c'?CHEV:''}</div></${e.k==='c'?'button':'div'}>`};
@@ -528,10 +532,32 @@ function renderDD(){
   let which='';
   box.onclick=e=>{
     const pb=e.target.closest('[data-pic]');if(pb){which=pb.dataset.pic;return picMenu(r,which)}
+    if(e.target.closest('#hero'))return ddEdit(r);
     const c=e.target.closest('[data-room]');if(c){S.set.ddRoom=c.dataset.room;save();box.scrollTop=0;return renderDD()}
     if(e.target.closest('#ddMore')){ddAll=!ddAll;return renderDD()}
     const v=e.target.closest('[data-ev]');if(v)evSheet(r,(r.events||[]).find(x=>x.id===v.dataset.ev));
   };
+}
+function ddEdit(r){
+  const me=(r.me||S.set.me||'나');let bg=r.ddBg||'';
+  sheet(`<h3><span>디데이 꾸미기</span><button class="x">닫기</button></h3>
+  <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="f"><span>내 이름</span><input id="dM" value="${esc(r.ddMeName||'')}" placeholder="${esc(me)}"></label>
+    <label class="f"><span>상대 이름</span><input id="dC" value="${esc(r.ddCharName||'')}" placeholder="${esc(r.name)}"></label>
+  </div>
+  <label class="f"><span>디데이 문구</span><input id="dL" value="${esc(r.dday.label||'')}" placeholder="함께한 지"></label>
+  <label class="f"><span>기준 날짜</span><input id="dD" type="date" value="${esc(r.dday.date)}"></label>
+  <div class="f"><span>배경</span><div class="bgp" id="dBgP" style="${bg?`background-image:url('${bg}')`:'background:linear-gradient(160deg,#ecdcdb,#cfb3b2)'}"></div></div>
+  <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px"><button class="sub" id="dBgPick" style="margin:0">배경 사진 고르기</button><button class="sub" id="dBgDel" style="margin:0">기본 배경</button></div>
+  <input type="file" accept="image/*" id="dBgF" hidden>
+  <p class="tip">이름은 디데이 화면에만 쓰여요. 채팅방 이름은 그대로예요.</p>
+  <button class="ok" id="dOk">저장</button>`,s=>{
+    const q=x=>s.querySelector(x),pv=()=>{q('#dBgP').style.background=bg?`#eee center/cover url('${bg}')`:'linear-gradient(160deg,#ecdcdb,#cfb3b2)'};
+    q('#dBgPick').onclick=()=>q('#dBgF').click();
+    q('#dBgDel').onclick=()=>{bg='';pv()};
+    q('#dBgF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const src=await loadFile(f);const im=new Image();im.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);bg=c.toDataURL('image/jpeg',.85);pv()};im.src=src}catch(_){toast('이미지를 읽을 수 없어요')}};
+    q('#dOk').onclick=()=>{const v=x=>q(x).value.trim();r.ddMeName=v('#dM');r.ddCharName=v('#dC');r.dday.label=v('#dL');if(v('#dD'))r.dday.date=v('#dD');r.ddBg=bg;if(!bg)delete r.ddBg;save();closeSheet();renderDD()};
+  });
 }
 function picMenu(r,which){
   const key=which==='me'?'ddMe':'ddChar',has=!!r[key];
