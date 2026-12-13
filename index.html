@@ -960,8 +960,8 @@ function roomSheet(r){
   <label class="f"><span>이 방에서 쓸 내 이름</span><input id="rMe" value="${esc(r?r.me||'':'')}" placeholder="비우면 기본 이름(${esc(S.set.me)}) 사용"></label>
   <label class="f"><span>내 설정</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
   </div>
-  <label class="f"><span>수위 단계</span><select id="rSp">${[['0','0 · 일상만'],['1','1 · 은근한 플러팅까지'],['2','2 · 수위 있는 대화와 사진 가능'],['3','3 · 제한 없음']].map(([v,t])=>`<option value="${v}"${String(r?spice(r):0)===v?' selected':''}>${t}</option>`).join('')}</select><small>1 이상이면 "모두 성인" 전제와 수위 지침이 들어가고, 캐릭터 성격대로 표현해요. 2 이상이면 사진도 대화 수위에 맞춰 만들어요.</small></label>
-  <label class="f"><span>NAI 캐릭터 프롬프트</span><textarea id="rNai" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="1girl, black hair, short hair, purple eyes, …">${esc(r?r.naiChar||'':'')}</textarea><small>얼굴·머리·눈·체형처럼 안 바뀌는 외형만 넣어 주세요. 옷은 아래 옷장에 넣어요.</small></label>
+  <label class="f"><span>수위 단계</span><select id="rSp">${[['0','0 · 일상만'],['1','1 · 은근한 플러팅까지'],['2','2 · 수위 있는 대화와 사진 가능'],['3','3 · 제한 없음']].map(([v,t])=>`<option value="${v}"${String(r?spice(r):0)===v?' selected':''}>${t}</option>`).join('')}</select><small>대화와 사진의 수위를 정해요. 1 이상이면 둘 다 성인이라는 전제가 들어가고, 2 이상이면 사진도 분위기에 맞게 만들어져요. 표현 방식은 캐릭터 성격을 따라요.</small></label>
+  <label class="f"><span>NAI 캐릭터 프롬프트</span><textarea id="rNai" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="1girl, black hair, short hair, purple eyes, …">${esc(r?r.naiChar||'':'')}</textarea><small>사진 속 캐릭터의 생김새를 영어 태그로 적어요. 얼굴·머리·눈·체형처럼 안 바뀌는 것만 넣고, 옷은 아래 옷장에 넣어요.</small></label>
   <div class="f"><span>옷장 (NAI 의상)</span><small style="margin-top:0">첫 번째가 기본 의상이에요. 사진을 만들 때 AI가 상황에 맞는 옷을 골라요. 대화에 옷 얘기가 나오면 그걸 우선해요.</small></div>
   <div id="wList"></div><button class="sub" id="wAdd" style="margin-top:6px">+ 의상 추가</button>
   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
@@ -1029,7 +1029,7 @@ function setSheet(pg){
     <label class="f"><span>기억할 말풍선 수</span><input id="sCtx" type="number" min="4" step="10" value="${st.ctx}"></label>
   </div>
   <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
-  <label class="f"><span>수위 지침 (직접 입력)</span><textarea id="sNsfw" style="min-height:120px" placeholder="수위 단계 2 이상인 방에서만 들어가요. 원하는 묘사 지침을 자유롭게 적으세요.">${esc(st.nsfwRule||'')}</textarea><small>{{char}}는 캐릭터 이름, {{user}}는 내 이름으로 바뀌어요. SillyTavern 매크로({{getvar}} 등)는 이 앱에서 작동하지 않으니 그냥 설명문으로 적어 주세요.</small></label>
+  <label class="f"><span>수위 지침 (직접 입력)</span><textarea id="sNsfw" style="min-height:120px" placeholder="수위 단계를 2 이상으로 둔 채팅방에서만 적용돼요. 원하는 묘사 방식을 자유롭게 적으세요.">${esc(st.nsfwRule||'')}</textarea><small>글 안에 {{char}}라고 쓰면 캐릭터 이름, {{user}}라고 쓰면 내 이름으로 자동으로 바뀌어요.</small></label>
   <button class="ok sOk">저장</button>
 </div><div class="sp" data-p="look"><h3><button class="bk" aria-label="뒤로">‹</button><span>화면</span><button class="x">닫기</button></h3>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -1041,19 +1041,19 @@ function setSheet(pg){
   <div class="tgrid" id="tGrid"></div>
   <input type="file" id="tFile" hidden>
 </div><div class="sp" data-p="nai"><h3><button class="bk" aria-label="뒤로">‹</button><span>NAI 이미지</span><button class="x">닫기</button></h3>
-  <p class="tip" style="margin-top:0">NovelAI로 캐릭터가 보내는 사진을 만들어요. 토큰과 프롬프트를 넣어 주세요.</p>
+  <p class="tip" style="margin-top:0">캐릭터가 보내는 사진을 그림 생성 AI(NovelAI)로 만들어요. 쓰려면 NovelAI 계정이 있어야 하고, 아래에 접속 키와 그림 정보를 넣어요.</p>
   <label class="chk"><input type="checkbox" id="nAuto">캐릭터가 보내는 사진을 자동으로 만들기</label>
   <p class="tip" style="margin-top:6px">수위는 이제 채팅방마다 따로 정해요: 채팅방 ≡ → 채팅방 · 캐릭터 설정 → 수위 단계</p>
   <div class="two" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
     <label class="f"><span>태그 만드는 AI</span><select id="nTP"><option value="">채팅과 같은 AI</option>${Object.entries(PROV).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></label>
     <label class="f"><span>그 AI의 모델</span><input id="nTM" spellcheck="false" autocapitalize="off" placeholder="비우면 기본"></label>
   </div>
-  <p class="tip" style="margin-top:4px">채팅 AI가 수위 있는 태그를 거부할 때 다른 AI로 바꿔 보세요. 그 AI의 키는 AI 연결에서 미리 넣어 둬야 해요.</p>
-  <label class="f"><span>사진 지침 추가 (선택)</span><textarea id="nExtra" style="min-height:90px" spellcheck="false" placeholder="이미지 생성에 더하고 싶은 지침이나 태그 예시를 적어도 돼요"></textarea><small>사진 태그를 만들 때 AI한테 같이 전달돼요.</small></label>
-  <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 계정 설정 → Get Persistent API Token</small></label>
+  <p class="tip" style="margin-top:4px">사진 설명을 만드는 데 쓰는 AI예요. 보통은 채팅과 같은 AI를 써도 되는데, 사진이 자꾸 안 만들어지면 다른 AI로 바꿔 보세요. 그 AI의 키는 ‘AI 연결’에 미리 넣어 둬야 해요.</p>
+  <label class="f"><span>사진 지침 추가 (선택)</span><textarea id="nExtra" style="min-height:90px" spellcheck="false" placeholder="사진을 만들 때 항상 반영하고 싶은 분위기나 태그가 있으면 적어 주세요. (선택)"></textarea><small>모든 사진을 만들 때 함께 쓰여요.</small></label>
+  <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 로그인 → 오른쪽 위 계정 → User Settings → Account → Get Persistent API Token</small></label>
   <label class="f"><span>모델</span><input id="nModel" spellcheck="false" autocapitalize="off"></label>
-  <label class="f"><span>프롬프트 접두사 (공통 태그)</span><textarea id="nPre" style="min-height:80px" spellcheck="false" autocapitalize="off"></textarea></label>
-  <label class="f"><span>네거티브 프롬프트</span><textarea id="nNeg" style="min-height:70px" spellcheck="false" autocapitalize="off"></textarea></label>
+  <label class="f"><span>공통 태그</span><textarea id="nPre" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="masterpiece, best quality, …"></textarea><small>모든 사진에 항상 들어갈 영어 태그예요. 그림체나 화질 태그를 넣어요.</small></label>
+  <label class="f"><span>빼고 싶은 태그</span><textarea id="nNeg" style="min-height:70px" spellcheck="false" autocapitalize="off" placeholder="lowres, bad anatomy, …"></textarea><small>사진에 나오지 않았으면 하는 것들을 영어 태그로 적어요.</small></label>
   <div class="two">
     <label class="f"><span>단계</span><input id="nSteps" type="number" min="1" max="50"></label>
     <label class="f"><span>가이던스</span><input id="nScale" type="number" step="0.1"></label>
@@ -1066,7 +1066,7 @@ function setSheet(pg){
     <label class="f"><span>샘플러</span><input id="nSamp" spellcheck="false" autocapitalize="off"></label>
     <label class="f"><span>노이즈 스케줄</span><input id="nSch" spellcheck="false" autocapitalize="off"></label>
   </div>
-  <label class="f"><span>테스트용 태그</span><input id="nTest" spellcheck="false" autocapitalize="off"><small>접두사 뒤에 붙여서 한 장 만들어 봐요. 캐릭터 프롬프트도 여기에 같이 넣어 보면 돼요.</small></label>
+  <label class="f"><span>테스트용 태그</span><input id="nTest" spellcheck="false" autocapitalize="off"><small>여기에 태그를 적고 아래 버튼을 누르면 사진이 잘 나오는지 한 장 만들어 볼 수 있어요.</small></label>
   <button class="sub" id="nGo">이미지 테스트</button>
   <div class="nres" id="nOut"></div>
   <button class="ok sOk">저장</button>
