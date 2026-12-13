@@ -85,6 +85,18 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .tc img,.tc .ti{width:52px;height:52px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 6px;background:#b2c7da}
 .tc .ti{display:grid;place-items:center;font-size:26px;color:#999;background:#fff;border:1.5px dashed #ccc}
 .tc .tdel{position:absolute;top:2px;right:4px;font-size:16px;color:#999;padding:2px 5px}
+.bub.ph.pic{background:none!important;padding:0!important;width:200px;aspect-ratio:auto;overflow:hidden}
+.bub.ph.pic img{width:100%;display:block;border-radius:14px}
+.bub.ph.wait{background:linear-gradient(110deg,#5d6d82 30%,#7d8da2 50%,#5d6d82 70%)!important;background-size:250% 100%!important;animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-150% 0}}
+.bub.ph .st{font-size:12px;opacity:.8;margin-top:6px}
+.bub.ph .rg{margin-top:8px;align-self:flex-start;background:rgba(255,255,255,.2);color:#fff;font-size:12.5px;padding:6px 10px;border-radius:8px}
+#view{position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+#view.on{display:flex}
+#view img{max-width:100%;max-height:85%;border-radius:8px;-webkit-touch-callout:default}
+#view p{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#aaa;font-size:12.5px;padding:0 20px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px}
+.chk input{width:20px;height:20px;accent-color:#e0b800}
 .nres{margin-top:10px;font-size:13px;color:#555;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 .nres img{display:block;width:100%;max-width:300px;border-radius:12px;margin:8px auto 0}
 .nres.bad{color:#d33}
@@ -193,13 +205,14 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 </style>
 <div id="ov"><div id="sheet"></div></div>
 <div id="toast"></div>
+<div id="view"><img alt=""><p>이미지를 길게 누르면 저장할 수 있어요 · 화면을 누르면 닫혀요</p></div>
 <div id="crop"><h3>사진 조절</h3><div id="cv"><img id="cImg" alt=""><i></i></div><input type="range" id="cz" min="1" max="4" step="0.01" value="1" aria-label="확대"><p>끌어서 위치를, 막대로 크기를 맞춰 주세요</p><div class="cb"><button id="cNo">취소</button><button id="cOk" class="ok">완료</button></div></div>
 </div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.13-7';
+const KEY='aitalk.v1',VER='2026.12.13-8';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -254,14 +267,18 @@ const preview=t=>ER.test(t)?'이모티콘을 보냈습니다.':PR.test(t)?'사�
 const CAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function bubble(m,i){
   const e=m.t.match(ER);if(e){const[a,k]=emoKey(e[1]);return `<div class="bub stk" data-i="${i}"><img src="${stk(a,k)}" alt="${esc(a+' '+k)}"></div>`}
-  const p=m.t.match(PR);if(p)return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span></div>`;
+  const p=m.t.match(PR);if(p){
+    if(m.img){const u=picURL(m.img);return u?`<div class="bub ph pic" data-i="${i}"><img src="${u}" alt="${esc(p[1])}"></div>`:`<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span></div>`}
+    if(m.gen==='wait')return `<div class="bub ph wait" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 받는 중…</span></div>`;
+    if(m.gen==='fail')return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 생성 실패: ${esc((m.err||'').slice(0,80))}</span><button class="rg" data-rg="${i}">다시 생성</button></div>`;
+    return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span>${m.r==='a'&&S.set.nai&&S.set.nai.token?`<button class="rg" data-rg="${i}">사진 만들기</button>`:''}</div>`;}
   return `<div class="bub" data-i="${i}">${esc(m.t)}</div>`;
 }
 
 let S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=null;
 
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return fix(d)}
-function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body'},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];return d}
+function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 꽉 찼어요. 백업 후 대화를 정리해 주세요')}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -283,9 +300,10 @@ vv?(vv.addEventListener('resize',fit),vv.addEventListener('scroll',fit)):addEven
 const theme=c=>document.querySelector('meta[name=theme-color]').setAttribute('content',c);
 
 /* themes (.ktheme) */
-const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const q=indexedDB.open('aitalk',1);q.onupgradeneeded=()=>q.result.createObjectStore('themes',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
-  const tx=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('themes',m),r=f(t.objectStore('themes'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
-  return{all:()=>tx('readonly',s=>s.getAll()),put:v=>tx('readwrite',s=>s.put(v)),del:id=>tx('readwrite',s=>s.delete(id))}})();
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const q=indexedDB.open('aitalk',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('themes'))d.createObjectStore('themes',{keyPath:'id'});if(!d.objectStoreNames.contains('imgs'))d.createObjectStore('imgs')};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+  const tx=(st,m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction(st,m),r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+  return{all:()=>tx('themes','readonly',s=>s.getAll()),put:v=>tx('themes','readwrite',s=>s.put(v)),del:id=>tx('themes','readwrite',s=>s.delete(id)),
+    iget:k=>tx('imgs','readonly',s=>s.get(k)),iput:(k,b)=>tx('imgs','readwrite',s=>s.put(b,k)),idel:k=>tx('imgs','readwrite',s=>s.delete(k))}})();
 let THEMES=[];
 function loadScript(src){return new Promise((res,rej)=>{if(window.JSZip)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('압축 해제 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'));document.head.appendChild(s)})}
 function parseCSS(t){t=t.replace(/\/\*[\s\S]*?\*\//g,'');const o={};let m;const re=/([\w-]+)\s*\{([^}]*)\}/g;while(m=re.exec(t)){const b=o[m[1]]={};let n;const pr=/([\w-]+)\s*:\s*([^;]*);/g;while(n=pr.exec(m[2]))b[n[1].trim()]=n[2].trim()}return o}
@@ -378,11 +396,11 @@ async function naiGen(cfg,tags){
   if(!res.ok){let m='';try{const j=await res.json();m=j.message||JSON.stringify(j)}catch(_){m=await res.text().catch(()=>'')}
     throw new Error(`NAI 오류 ${res.status}: ${String(m).slice(0,200)}`+(res.status===401?'\n토큰이 틀렸거나 만료됐어요.':res.status===402?'\nAnlas가 부족하거나 구독이 필요해요.':''))}
   const buf=await res.arrayBuffer(),u8=new Uint8Array(buf);
-  if(u8[0]===0x89&&u8[1]===0x50)return URL.createObjectURL(new Blob([buf],{type:'image/png'}));
+  if(u8[0]===0x89&&u8[1]===0x50)return new Blob([buf],{type:'image/png'});
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
   const zip=await JSZip.loadAsync(buf),f=Object.values(zip.files).find(f=>/\.(png|webp|jpe?g)$/i.test(f.name));
   if(!f)throw new Error('응답에서 이미지를 찾지 못했어요');
-  return URL.createObjectURL(await f.async('blob'));
+  return new Blob([await f.async('arraybuffer')],{type:'image/png'});
 }
 
 /* list */
@@ -491,7 +509,7 @@ function sysPrompt(r){
   let s=(S.set.rule||RULE).replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   if(r.prompt)s+=`\n\n[${r.name} 설정]\n`+r.prompt.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   if(r.persona)s+=`\n\n[${me} 설정]\n`+r.persona.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
-  s+=`\n\n[이모티콘·사진]\n- 감정 표현이 필요할 때 가끔(자주 말고) 한 줄 전체를 [이모티콘: 이름] 형식으로 보낼 수 있다. 쓸 수 있는 이름: ${ANI.flatMap(a=>EMO.map(e=>a+' '+e)).join(', ')}\n- 상황을 보여줄 때 가끔 한 줄 전체를 [사진: 장면 설명] 형식으로 보낼 수 있다.\n- 상대가 보낸 [이모티콘: …], [사진: …]도 같은 의미로 이해한다.`;
+  s+=`\n\n[이모티콘·사진]\n- 감정 표현이 필요할 때 가끔(자주 말고) 한 줄 전체를 [이모티콘: 이름] 형식으로 보낼 수 있다. 쓸 수 있는 이름: ${ANI.flatMap(a=>EMO.map(e=>a+' '+e)).join(', ')}\n- 상황을 보여줄 때 가끔 한 줄 전체를 [사진: 장면 설명] 형식으로 보낼 수 있다. 셀카면 '셀카'라고 쓰고 표정·자세·장소를 구체적으로 적는다. 상대가 사진을 달라고 하면 상황에 맞게 보낸다.\n- 상대가 보낸 [이모티콘: …], [사진: …]도 같은 의미로 이해한다.`;
   const dd=dInfo(r);if(dd)s+=dd.past?`\n\n[기념일] ${r.dday.label||'기준일'}: 오늘이 ${dd.n}일째다 (시작일 ${ymd(dd.st)}).`:`\n\n[기념일] ${r.dday.label||'기준일'}까지 ${dd.n}일 남았다 (${ymd(dd.st)}).`;
   const d=new Date();s+=`\n\n[현재 시각] ${fmtDay(d)} ${fmtTime(d)}`;
   return s;
@@ -503,11 +521,12 @@ function buildMsgs(r){
   return out;
 }
 async function jget(res){const tx=await res.text();let j;try{j=JSON.parse(tx)}catch(e){j={raw:tx}}if(!res.ok){const m=j.error&&(j.error.message||j.error)||j.message||j.raw||'';throw new Error(`오류 ${res.status}: ${String(typeof m==='string'?m:JSON.stringify(m)).slice(0,180)}`)}return j}
-async function callAI(r){
+async function callAI(r){return llm(sysPrompt(r),buildMsgs(r))}
+async function llm(sys,msgs,o={}){
   const st=S.set,p=st.prov,key=(st.keys[p]||'').trim(),model=(st.models[p]||PROV[p].model||'').trim();
   if(!key)throw new Error('설정에서 API 키를 먼저 넣어 주세요');
   if(!model)throw new Error('설정에서 모델 이름을 넣어 주세요');
-  const sys=sysPrompt(r),msgs=buildMsgs(r),temp=+st.temp,max=+st.max||1024;
+  const temp=o.temp??+st.temp,max=o.max||+st.max||1024;
   if(p==='anthropic'){
     const j=await jget(await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:max,temperature:Math.min(1,temp),system:sys,messages:msgs})}));
     return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
@@ -547,13 +566,51 @@ async function reply(){
     if(!parts.length)throw new Error('빈 답장이 왔어요');
     for(let i=0;i<parts.length;i++){
       if(i>0){typingFor=rid;if(curId===rid)render();await sleep(Math.min(1800,450+parts[i].length*45))}
-      r.msgs.push({r:'a',t:parts[i],ts:Date.now()});r.up=Date.now();save();
+      const nm={r:'a',t:parts[i],ts:Date.now()};r.msgs.push(nm);r.up=Date.now();save();
+      if(PR.test(nm.t)&&S.set.nai&&S.set.nai.token&&S.set.nai.auto)makePic(r,nm);
       typingFor=null;if(curId===rid)render();
     }
   }catch(e){typingFor=null;const m=e.message==='Failed to fetch'||e.name==='TypeError'?'연결에 실패했어요. 인터넷, API 주소, 키를 확인해 주세요':e.message;if(curId===rid)showErr(m);else toast(m)}
   typingFor=null;busy=false;if(curId===rid)render();
   if(pend){pend=false;const z=r.msgs[r.msgs.length-1];if(z&&z.r==='u')schedule()}
 }
+
+/* photos (NAI) */
+const PIC={};
+function picURL(k){if(PIC[k])return PIC[k];PIC[k]='';idb.iget(k).then(b=>{if(b){PIC[k]=URL.createObjectURL(b);if(curId)render()}}).catch(()=>{});return ''}
+async function toTags(r,desc){
+  const ctx=r.msgs.slice(-10).map(m=>(m.r==='u'?(r.me||S.set.me||'나'):r.name)+': '+m.t).join('\n');
+  const sys=`You turn a photo description from a messenger chat into NovelAI Diffusion (Danbooru-style) tags.
+The photo is sent by ${r.name} to ${r.me||S.set.me||'the user'} in a 1:1 chat.
+Character appearance prompt (already added separately, NEVER repeat these traits): ${r.naiChar||'(none)'}
+Rules:
+- Output ONLY comma-separated lowercase English tags. No sentences, no explanations. 10-25 tags.
+- If ${r.name} appears in the photo, start with the right subject tag (e.g. 1girl, solo / 1boy, solo) and describe: shot type (selfie, pov, upper body, close-up, from above, mirror selfie...), pose, hand actions, facial expression, clothing only if the description mentions it, location/background, lighting, time of day, mood.
+- If the photo shows only objects, food, scenery or body parts without the face (e.g. shoes, a cup, a view), output "no humans" (or the body part tag) and describe those instead.
+- Never include hair color, eye color, body type, names or other fixed appearance traits.`;
+  const t=await llm(sys,[{role:'user',content:`[Recent chat]\n${ctx}\n\n[Photo description]\n${desc}\n\nTags:`}],{temp:.4,max:800});
+  return t.replace(/```[a-z]*|```/g,'').replace(/^tags\s*:\s*/i,'').split(/[\n,]+/).map(s=>s.trim().replace(/\.$/,'')).filter(Boolean).join(', ');
+}
+async function makePic(r,m){
+  const n=S.set.nai;if(!n||!n.token)return;
+  const desc=(m.t.match(PR)||[])[1]||'';
+  m.gen='wait';delete m.err;save();if(curId===r.id)render();
+  try{
+    const tags=m.tags||await toTags(r,desc);m.tags=tags;
+    const solo=/no humans/i.test(tags);
+    const seen=new Set(),all=[solo?'':r.naiChar,tags].join(',').split(',').map(s=>s.trim()).filter(s=>s&&!seen.has(s.toLowerCase())&&seen.add(s.toLowerCase()));
+    const blob=await naiGen(n,all.join(', '));
+    const k='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await idb.iput(k,blob);if(m.img)idb.idel(m.img).catch(()=>{});
+    m.img=k;PIC[k]=URL.createObjectURL(blob);delete m.gen;
+  }catch(e){m.gen='fail';m.err=e.message}
+  save();if(curId===r.id)render();
+}
+log.addEventListener('click',e=>{
+  const rg=e.target.closest('[data-rg]');if(rg){const r=cur(),m=r&&r.msgs[+rg.dataset.rg];if(m){delete m.tags;makePic(r,m)}return}
+  const im=e.target.closest('.bub.pic img');if(im){const v=$('#view');v.querySelector('img').src=im.src;v.classList.add('on')}
+});
+$('#view').onclick=()=>$('#view').classList.remove('on');
 
 /* long-press actions */
 let lp,lpEl;
@@ -566,12 +623,14 @@ function msgAct(i){
   const tail=m.r==='a'&&r.msgs.slice(i).every(x=>x.r==='a');
   sheet(`<div class="prev">${esc(m.t)}</div><div class="acts">
     <button data-a="copy">복사</button><button data-a="edit">수정</button>
+    ${m.r==='a'&&PR.test(m.t)&&S.set.nai&&S.set.nai.token?'<button data-a="pic">사진 다시 생성</button>':''}
     ${tail?'<button data-a="regen">답장 다시 받기</button>':''}
     <button data-a="del" class="red">삭제</button></div>`,s=>{
     s.querySelector('.acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
       if(a==='copy'){(navigator.clipboard?navigator.clipboard.writeText(m.t):Promise.reject()).then(()=>toast('복사했어요'),()=>toast('복사할 수 없어요'));closeSheet()}
       if(a==='edit')editMsg(i);
-      if(a==='del'){r.msgs.splice(i,1);save();closeSheet();render()}
+      if(a==='pic'){closeSheet();delete m.tags;makePic(r,m)}
+      if(a==='del'){if(m.img)idb.idel(m.img).catch(()=>{});r.msgs.splice(i,1);save();closeSheet();render()}
       if(a==='regen'){while(r.msgs.length&&r.msgs[r.msgs.length-1].r==='a')r.msgs.pop();save();closeSheet();render();reply()}
     }});
 }
@@ -627,6 +686,7 @@ function roomSheet(r){
   <label class="f"><span>캐릭터 설정</span><textarea id="rPrompt" placeholder="성격, 말투, 관계, 세계관 등을 자유롭게 적어 주세요">${esc(r?r.prompt:'')}</textarea><small>{{char}}는 캐릭터 이름, {{user}}는 내 이름으로 바뀌어요.</small></label>
   <label class="f"><span>이 방에서 쓸 내 이름</span><input id="rMe" value="${esc(r?r.me||'':'')}" placeholder="비우면 기본 이름(${esc(S.set.me)}) 사용"></label>
   <label class="f"><span>내 설정 (페르소나)</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
+  <label class="f"><span>NAI 캐릭터 프롬프트</span><textarea id="rNai" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="1girl, black hair, short hair, purple eyes, …">${esc(r?r.naiChar||'':'')}</textarea><small>사진을 만들 때 공통 접두사 다음에 붙어요. 외형 태그만 넣어 주세요. 자세·배경·표정은 AI가 상황에 맞게 붙여요.</small></label>
   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
     <label class="f"><span>디데이 이름</span><input id="rDl" value="${esc(r&&r.dday?r.dday.label:'')}" placeholder="사귄 지"></label>
     <label class="f"><span>기준 날짜</span><input id="rDd" type="date" value="${esc(r&&r.dday?r.dday.date:'')}"></label>
@@ -639,7 +699,7 @@ function roomSheet(r){
     s.querySelector('#rOk').onclick=()=>{
       const name=s.querySelector('#rName').value.trim();if(!name)return toast('캐릭터 이름을 넣어 주세요');
       const o=r||{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),msgs:[],up:Date.now(),readAt:0};
-      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
+      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
       if(isNew){o.greet=s.querySelector('#rGreet').value.trim();greet(o);S.rooms.push(o)}
       save();closeSheet();renderList();
       if(isNew)openRoom(o.id);else{setHead(o);render()}
@@ -668,6 +728,7 @@ function setSheet(){
   <button class="ok" id="sOk">저장</button>
   <div class="hr"></div>
   <div class="f"><span>NAI 이미지 (셀카)</span><small style="margin-top:0">마리나라에 넣어둔 값을 그대로 옮겨 적으면 돼요. 아래 저장 버튼을 눌러야 저장돼요.</small></div>
+  <label class="chk"><input type="checkbox" id="nAuto">캐릭터가 보내는 사진을 자동으로 만들기</label>
   <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 계정 설정 → Get Persistent API Token</small></label>
   <label class="f"><span>모델</span><input id="nModel" spellcheck="false" autocapitalize="off"></label>
   <label class="f"><span>프롬프트 접두사 (공통 태그)</span><textarea id="nPre" style="min-height:80px" spellcheck="false" autocapitalize="off"></textarea></label>
@@ -702,10 +763,10 @@ function setSheet(){
     fill();
     q('#sProv').onchange=e=>{keep();prov=e.target.value;fill()};
     const NF={nTok:'token',nModel:'model',nPre:'prefix',nNeg:'neg',nSteps:'steps',nScale:'scale',nRes:'rescale',nUc:'uc',nSeed:'seed',nSize:'size',nSamp:'sampler',nSch:'sched',nTest:'test'};
-    for(const[id,k]of Object.entries(NF))q('#'+id).value=st.nai[k]??'';
+    for(const[id,k]of Object.entries(NF))q('#'+id).value=st.nai[k]??'';q('#nAuto').checked=st.nai.auto!==false;
     const naiVals=()=>{const o={};for(const[id,k]of Object.entries(NF))o[k]=q('#'+id).value.trim();return o};
     q('#nGo').onclick=async()=>{const out=q('#nOut'),b=q('#nGo');if(b.disabled)return;b.disabled=true;out.className='nres';out.textContent='생성 중… (10~30초 걸릴 수 있어요)';const t0=Date.now();
-      try{const url=await naiGen(naiVals(),q('#nTest').value);out.innerHTML=`성공! ${((Date.now()-t0)/1000).toFixed(1)}초 걸렸어요.<img src="${url}" alt="">`}
+      try{const url=URL.createObjectURL(await naiGen(naiVals(),q('#nTest').value));out.innerHTML=`성공! ${((Date.now()-t0)/1000).toFixed(1)}초 걸렸어요.<img src="${url}" alt="">`}
       catch(e){out.className='nres bad';out.textContent=e.message}
       b.disabled=false};
     const drawT=()=>{q('#tGrid').innerHTML=`<button class="tc${!S.set.theme?' on':''}" data-t=""><img src="${esc(DEF_AV)}" alt="">기본</button>`+THEMES.map(t=>`<button class="tc${S.set.theme===t.id?' on':''}" data-t="${t.id}"><img src="${t.i.icon||t.i.prof||t.i.chat||DEF_AV}" alt="">${esc(t.name)}<span class="tdel" data-d="${t.id}" aria-label="삭제">×</span></button>`).join('')+`<button class="tc" data-add="1"><span class="ti">+</span>테마 추가</button>`};
@@ -718,7 +779,7 @@ function setSheet(){
     };
     q('#tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('테마를 불러오는 중…');try{const t=await importTheme(f);S.set.theme=t.id;save();applyTheme();drawT();renderList();toast(`'${t.name}' 테마를 적용했어요`)}catch(err){toast(err.message||'테마를 읽을 수 없어요')}};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
-    q('#sOk').onclick=()=>{keep();st.nai=Object.assign(st.nai,naiVals());Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
+    q('#sOk').onclick=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
     q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=fix(JSON.parse(fr.result));if(!confirm(`채팅방 ${d.rooms.length}개를 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;d.set.keys=S.set.keys;S=d;save();closeSheet();renderList();toast('불러왔어요')}catch(_){toast('백업 파일이 올바르지 않아요')}};fr.readAsText(f)};
   });
