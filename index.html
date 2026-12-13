@@ -293,7 +293,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-16';
+const KEY='aitalk.v1',VER='2026.12.14-17';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -359,12 +359,15 @@ function bubble(m,i){
 let S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=null;
 
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return fix(d)}
-function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];return d}
+function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];d.personas=Array.isArray(d.personas)?d.personas:[];return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 꽉 찼어요. 백업 후 대화를 정리해 주세요')}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cur=()=>S.rooms.find(r=>r.id===curId);
 let THP='';
+const PER=r=>r&&r.pid?(S.personas||[]).find(x=>x.id===r.pid):null;
+const meName=r=>{const p=PER(r);return ((p&&p.name)||(r&&r.me)||S.set.me||'나').trim()};
+const meDesc=r=>{const p=PER(r);return p?p.desc||'':(r&&r.persona)||''};
 const av=r=>r&&r.img?r.img:(THP||DEF_AV);
 const p2=n=>String(n).padStart(2,'0');
 const fmtTime=d=>{const h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${p2(d.getMinutes())}`};
@@ -528,13 +531,13 @@ const ymd2=d=>`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} (${W[
 function renderDD(){
   const box=$('#dds'),rs=S.rooms.filter(r=>r.dday&&r.dday.date);
   if(!rs.length){box.innerHTML=`<div class="empty"><b>아직 디데이가 없어요</b>채팅방 메뉴 ≡ → 채팅방 · 캐릭터 설정에서<br>디데이 이름과 기준 날짜를 넣어 주세요.</div>`;return}
-  const r=rs.find(x=>x.id===S.set.ddRoom)||rs[0],d=dInfo(r),t=today0(),me=(r.me||S.set.me||'나');
+  const r=rs.find(x=>x.id===S.set.ddRoom)||rs[0],d=dInfo(r),t=today0(),me=meName(r);
   const emo=n=>/생일|birthday/i.test(n)?'🎂':/주년/.test(n)?'💍':/일$/.test(n)?'🤍':/데이트|여행/.test(n)?'🌷':'📌';
   const ev=(r.events||[]).map(e=>{const dt=nextOcc(e,t);return{...e,k:'c',dt,g:Math.round((dt-t)/864e5)}});
   const ms=d.past?miles(d.st,t).slice(0,10).map(m=>({name:m.nm,dt:m.dt,k:'m',g:Math.round((m.dt-t)/864e5)})):[];
   const up=[...ev.filter(e=>e.g>=0),...ms].sort((a,b)=>a.dt-b.dt);
   const old=ev.filter(e=>e.g<0).sort((a,b)=>b.dt-a.dt);
-  const meImg=r.ddMe||S.set.myImg||DEF_AV,chImg=r.ddChar||av(r);
+  const meImg=r.ddMe||(PER(r)&&PER(r).img)||S.set.myImg||DEF_AV,chImg=r.ddChar||av(r);
   let h=`<div class="hero${r.ddBg?' bg':''}" id="hero"${r.ddBg?` style="background-image:url('${r.ddBg}')"`:''}>
     <div class="hp"><button data-pic="me" aria-label="내 사진 바꾸기"><img src="${meImg}" alt=""></button><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.5.9-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg><button data-pic="char" aria-label="${esc(r.name)} 사진 바꾸기"><img src="${chImg}" alt=""></button></div>
     <div class="hn">${esc(r.ddMeName||me)} & ${esc(r.ddCharName||r.name)}</div>
@@ -563,7 +566,7 @@ function renderDD(){
   };
 }
 function ddEdit(r){
-  const me=(r.me||S.set.me||'나');let bg=r.ddBg||'';
+  const me=meName(r);let bg=r.ddBg||'';
   sheet(`<h3><span>디데이 꾸미기</span><button class="x">닫기</button></h3>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label class="f"><span>내 이름</span><input id="dM" value="${esc(r.ddMeName||'')}" placeholder="${esc(me)}"></label>
@@ -668,10 +671,10 @@ $('#eGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=
 
 /* AI */
 function sysPrompt(r){
-  const me=(r.me||S.set.me||'나').trim();
+  const me=meName(r);
   let s=(S.set.rule||RULE).replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   if(r.prompt)s+=`\n\n[${r.name} 설정]\n`+r.prompt.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
-  if(r.persona)s+=`\n\n[${me} 설정]\n`+r.persona.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
+  const pd_=meDesc(r);if(pd_)s+=`\n\n[${me} 설정]\n`+pd_.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   s+=`\n\n[이모티콘·사진]\n- 감정 표현이 필요할 때 가끔(자주 말고) 한 줄 전체를 [이모티콘: 이름] 형식으로 보낼 수 있다. 쓸 수 있는 이름: ${ANI.flatMap(a=>EMO.map(e=>a+' '+e)).join(', ')}\n- 상황을 보여줄 때 가끔 한 줄 전체를 [사진: 장면 설명] 형식으로 보낼 수 있다. 셀카면 '셀카'라고 쓰고 표정·자세·장소를 구체적으로 적는다. 상대가 사진을 달라고 하면 상황에 맞게 보낸다.\n- 상대가 보낸 [이모티콘: …], [사진: …]도 같은 의미로 이해한다.`;
   const dd=dInfo(r);if(dd)s+=dd.past?`\n\n[기념일] ${r.dday.label||'기준일'}: 오늘이 ${dd.n}일째다 (시작일 ${ymd(dd.st)}).`:`\n\n[기념일] ${r.dday.label||'기준일'}까지 ${dd.n}일 남았다 (${ymd(dd.st)}).`;
   {const t0=today0(),up=(r.events||[]).map(e=>({e,n:nextOcc(e,t0)})).map(x=>({...x,g:Math.round((x.n-t0)/864e5)})).filter(x=>x.g>=0&&x.g<=7);
@@ -746,9 +749,9 @@ async function reply(){
 const PIC={};
 function picURL(k){if(PIC[k])return PIC[k];PIC[k]='';idb.iget(k).then(b=>{if(b){PIC[k]=URL.createObjectURL(b);if(curId)render();if($('#album').classList.contains('on'))renderAlbum()}}).catch(()=>{});return ''}
 async function toTags(r,desc){
-  const ctx=r.msgs.slice(-10).map(m=>(m.r==='u'?(r.me||S.set.me||'나'):r.name)+': '+m.t).join('\n');
+  const ctx=r.msgs.slice(-10).map(m=>(m.r==='u'?meName(r):r.name)+': '+m.t).join('\n');
   const sys=`You turn a photo description from a messenger chat into NovelAI Diffusion (Danbooru-style) tags.
-The photo is sent by ${r.name} to ${r.me||S.set.me||'the user'} in a 1:1 chat.
+The photo is sent by ${r.name} to ${meName(r)} in a 1:1 chat.
 Character appearance prompt (already added separately, NEVER repeat these traits): ${r.naiChar||'(none)'}
 Rules:
 - Output ONLY comma-separated lowercase English tags. No sentences, no explanations. 10-25 tags.
@@ -870,8 +873,11 @@ function roomSheet(r){
   <div class="avp"><img id="rAv" src="${esc(img||DEF_AV)}" alt=""><label>사진 고르기<input type="file" accept="image/*" id="rImg"></label><button class="re" id="rRe"${img?"":" hidden"}>위치 조절</button></div>
   <label class="f"><span>캐릭터 이름</span><input id="rName" value="${esc(r?r.name:'')}" placeholder="예: 도휘준" maxlength="40"></label>
   <label class="f"><span>캐릭터 설정</span><textarea id="rPrompt" placeholder="성격, 말투, 관계, 세계관 등을 자유롭게 적어 주세요">${esc(r?r.prompt:'')}</textarea><small>{{char}}는 캐릭터 이름, {{user}}는 내 이름으로 바뀌어요.</small></label>
+  <label class="f"><span>내 페르소나</span><select id="rPid">${(S.personas||[]).map(x=>`<option value="${x.id}"${(r?r.pid:(S.set.lastPid||(S.personas[0]||{}).id))===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}<option value=""${r&&!r.pid&&(r.me||r.persona)||!(S.personas||[]).length?' selected':''}>직접 입력</option></select><small>⚙ 설정 → 페르소나에서 미리 만들어 두면 여기서 고르기만 하면 돼요.</small></label>
+  <div id="rManual">
   <label class="f"><span>이 방에서 쓸 내 이름</span><input id="rMe" value="${esc(r?r.me||'':'')}" placeholder="비우면 기본 이름(${esc(S.set.me)}) 사용"></label>
-  <label class="f"><span>내 설정 (페르소나)</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
+  <label class="f"><span>내 설정</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
+  </div>
   <label class="f"><span>NAI 캐릭터 프롬프트</span><textarea id="rNai" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="1girl, black hair, short hair, purple eyes, …">${esc(r?r.naiChar||'':'')}</textarea><small>사진을 만들 때 공통 접두사 다음에 붙어요. 외형 태그만 넣어 주세요. 자세·배경·표정은 AI가 상황에 맞게 붙여요.</small></label>
   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
     <label class="f"><span>디데이 이름</span><input id="rDl" value="${esc(r&&r.dday?r.dday.label:'')}" placeholder="사귄 지"></label>
@@ -881,11 +887,13 @@ function roomSheet(r){
   ${isNew?`<label class="f"><span>첫 메시지 (선택)</span><textarea id="rGreet" style="min-height:70px" placeholder="캐릭터가 먼저 보낼 카톡. 줄을 바꾸면 말풍선이 나뉘어요"></textarea></label>`:''}
   <button class="ok" id="rOk">${isNew?'채팅 시작하기':'저장'}</button>`,s=>{
     s.querySelector('#rImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await cropImg(await loadFile(f));if(c){img=c;s.querySelector('#rAv').src=img;s.querySelector('#rRe').hidden=false}}catch(_){toast('이미지를 읽을 수 없어요')}};
+    const pm=()=>{s.querySelector('#rManual').hidden=!!s.querySelector('#rPid').value};pm();s.querySelector('#rPid').onchange=pm;
     s.querySelector('#rRe').onclick=async e=>{e.preventDefault();if(!img)return;const c=await cropImg(img);if(c){img=c;s.querySelector('#rAv').src=img}};
     s.querySelector('#rOk').onclick=()=>{
       const name=s.querySelector('#rName').value.trim();if(!name)return toast('캐릭터 이름을 넣어 주세요');
       const o=r||{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),msgs:[],up:Date.now(),readAt:0};
-      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
+      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),pid:s.querySelector('#rPid').value,me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
+      if(o.pid)S.set.lastPid=o.pid;
       if(isNew){o.greet=s.querySelector('#rGreet').value.trim();greet(o);S.rooms.push(o)}
       save();closeSheet();renderList();
       if(isNew)openRoom(o.id);else{setHead(o);render()}
@@ -893,9 +901,25 @@ function roomSheet(r){
   });
 }
 
-function setSheet(){
+function perSheet(p){
+  let img=p?p.img||'':'';
+  sheet(`<h3><button class="bk" aria-label="뒤로">‹</button><span>${p?'페르소나 수정':'페르소나 추가'}</span><button class="x">닫기</button></h3>
+  <div class="avp"><img id="pAv" src="${esc(img||DEF_AV)}" alt=""><label>사진 고르기<input type="file" accept="image/*" id="pImg"></label></div>
+  <label class="f"><span>이름</span><input id="pN" value="${esc(p?p.name:'')}" placeholder="예: 천류호" maxlength="30"></label>
+  <label class="f"><span>설정</span><textarea id="pD" style="min-height:160px" placeholder="캐릭터가 알고 있는 나에 대한 정보 (외모, 성격, 관계 등)">${esc(p?p.desc||'':'')}</textarea><small>{{char}}는 상대 캐릭터 이름으로 바뀌어요. 관계처럼 채팅방마다 다른 내용은 캐릭터 설정 쪽에 적는 게 좋아요.</small></label>
+  <p class="tip">사진은 디데이 화면의 내 사진 기본값으로 쓰여요.</p>
+  <button class="ok" id="pOk">저장</button>${p?'<button class="sub" id="pDel" style="color:#e0393e">삭제</button>':''}`,s=>{
+    const q=x=>s.querySelector(x);
+    q('.bk').onclick=()=>setSheet('per');
+    q('#pImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await cropImg(await loadFile(f));if(c){img=c;q('#pAv').src=c}}catch(_){toast('이미지를 읽을 수 없어요')}};
+    q('#pOk').onclick=()=>{const name=q('#pN').value.trim();if(!name)return toast('이름을 넣어 주세요');S.personas=S.personas||[];
+      if(p)Object.assign(p,{name,desc:q('#pD').value.trim(),img});else S.personas.push({id:'u'+Date.now().toString(36),name,desc:q('#pD').value.trim(),img});save();toast('저장했어요');setSheet('per');if(tab==='dd')renderDD()};
+    const dl=q('#pDel');if(dl)dl.onclick=()=>{const used=S.rooms.filter(r=>r.pid===p.id).length;if(!confirm(used?`이 페르소나를 쓰는 채팅방이 ${used}개 있어요. 지우면 그 방들은 기본 이름으로 바뀌어요. 지울까요?`:'이 페르소나를 지울까요?'))return;S.personas=S.personas.filter(x=>x!==p);S.rooms.forEach(r=>{if(r.pid===p.id)r.pid=''});save();setSheet('per')};
+  });
+}
+function setSheet(pg){
   const st=S.set;
-  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>글꼴, 글자 크기, 채팅 테마</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
+  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="per"><i class="ci">👤</i><div class="tx"><span><b>페르소나</b><small>${(S.personas||[]).length?esc(S.personas.map(x=>x.name).join(", ")):"아직 없음"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>글꼴, 글자 크기, 채팅 테마</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
   <label class="f"><span>AI 종류</span><select id="sProv">${Object.entries(PROV).map(([k,v])=>`<option value="${k}"${k===st.prov?' selected':''}>${v.label}</option>`).join('')}</select></label>
   <label class="f"><span>API 키</span><input id="sKey" type="password" autocomplete="off" spellcheck="false"><small>키는 이 기기의 브라우저에만 저장되고, 선택한 AI 회사로만 전송돼요.</small></label>
   <label class="f"><span>모델</span><input id="sModel" spellcheck="false" autocapitalize="off"><small id="sMHint"></small></label>
@@ -946,10 +970,19 @@ function setSheet(){
   <button class="sub" id="nGo">이미지 테스트</button>
   <div class="nres" id="nOut"></div>
   <button class="ok sOk">저장</button>
-</div><div class="sp" data-p="bak"><h3><button class="bk" aria-label="뒤로">‹</button><span>백업</span><button class="x">닫기</button></h3>
+</div><div class="sp" data-p="per"><h3><button class="bk" aria-label="뒤로">‹</button><span>페르소나</span><button class="x">닫기</button></h3>
+  <p class="tip" style="margin-top:0">채팅방을 만들 때 고르기만 하면 되도록 내 캐릭터를 미리 만들어 두세요. 여기서 고치면 그 페르소나를 쓰는 모든 채팅방에 바로 반영돼요.</p>
+  <div class="grp sg" id="pList"></div>
+  <button class="sub" id="pAdd" style="margin-top:12px">+ 페르소나 추가</button></div><div class="sp" data-p="bak"><h3><button class="bk" aria-label="뒤로">‹</button><span>백업</span><button class="x">닫기</button></h3>
   <button class="sub" id="sExp">대화 백업 파일 받기</button>
   <label class="sub" style="display:block;text-align:center;cursor:pointer">백업 파일 불러오기<input type="file" accept=".json,application/json" id="sImp" hidden></label>
   <p class="tip">백업 파일에는 API 키가 들어가지 않아요.</p></div>`,s=>{
+    const go=id=>{s.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x.dataset.p===id));s.scrollTop=0};
+    const drawP=()=>{const l=s.querySelector('#pList');l.innerHTML=(S.personas||[]).map(x=>`<button class="li" data-pe="${x.id}"><i class="ci" style="overflow:hidden">${x.img?`<img src="${x.img}" alt="" style="width:100%;height:100%;object-fit:cover">`:'👤'}</i><div class="tx"><span><b>${esc(x.name)}</b><small>${esc((x.desc||'').split('\n')[0].slice(0,40)||'설정 없음')}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button>`).join('');l.hidden=!(S.personas||[]).length};
+    drawP();
+    s.querySelector('#pAdd').onclick=()=>perSheet();
+    s.querySelector('#pList').onclick=e=>{const b=e.target.closest('[data-pe]');if(b)perSheet((S.personas||[]).find(x=>x.id===b.dataset.pe))};
+    if(pg)go(pg);
     s.onclick=e=>{const g=e.target.closest('[data-go]');if(g){s.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x.dataset.p===g.dataset.go));s.scrollTop=0;return}
       if(e.target.closest('.bk')){s.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x.dataset.p==='menu'));s.scrollTop=0}};
     let prov=st.prov;const keys={...st.keys},models={...st.models};
