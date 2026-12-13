@@ -141,6 +141,11 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .cb{display:flex;gap:8px;width:min(280px,78vw);margin-top:18px}
 .cb button{flex:1;padding:13px;border-radius:12px;background:#333;font-weight:600}
 .cb .ok{margin:0;background:var(--yel);color:#3a1d1d}
+.sp{display:none}.sp.on{display:block}
+#sheet h3 .bk{font-size:28px;line-height:1;padding:0 12px 4px 0;color:#555;font-weight:400}
+.sg{background:#f5f5f7;margin-top:10px}
+.sg .li .tx{border-color:#e6e6ea}
+.sg .li .ci{background:#fff}
 .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .tc{border:2px solid transparent;border-radius:14px;background:#f5f5f5;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.3;position:relative}
 .tc.on{border-color:#e0b800;background:#fffbe0}
@@ -288,7 +293,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-15';
+const KEY='aitalk.v1',VER='2026.12.14-16';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -890,7 +895,7 @@ function roomSheet(r){
 
 function setSheet(){
   const st=S.set;
-  sheet(`<h3><span>설정</span><button class="x">닫기</button></h3>
+  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>글꼴, 글자 크기, 채팅 테마</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
   <label class="f"><span>AI 종류</span><select id="sProv">${Object.entries(PROV).map(([k,v])=>`<option value="${k}"${k===st.prov?' selected':''}>${v.label}</option>`).join('')}</select></label>
   <label class="f"><span>API 키</span><input id="sKey" type="password" autocomplete="off" spellcheck="false"><small>키는 이 기기의 브라우저에만 저장되고, 선택한 AI 회사로만 전송돼요.</small></label>
   <label class="f"><span>모델</span><input id="sModel" spellcheck="false" autocapitalize="off"><small id="sMHint"></small></label>
@@ -901,19 +906,25 @@ function setSheet(){
     <label class="f"><span>답장 대기(초)</span><input id="sWait" type="number" step="0.5" min="0" value="${st.wait}"></label>
   </div>
   <p class="tip">답장 대기: 마지막으로 보낸 뒤 이 시간 동안 더 안 보내면 답장이 와요. 여러 개로 끊어 보내고 싶을 때 늘리세요.</p>
+  <button class="ok sOk">저장</button>
+</div><div class="sp" data-p="chat"><h3><button class="bk" aria-label="뒤로">‹</button><span>대화</span><button class="x">닫기</button></h3>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label class="f"><span>기본 내 이름</span><input id="sMe" value="${esc(st.me)}"></label>
     <label class="f"><span>기억할 말풍선 수</span><input id="sCtx" type="number" min="4" step="10" value="${st.ctx}"></label>
   </div>
+  <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
+  <button class="ok sOk">저장</button>
+</div><div class="sp" data-p="look"><h3><button class="bk" aria-label="뒤로">‹</button><span>화면</span><button class="x">닫기</button></h3>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label class="f"><span>글꼴</span><select id="sFont"><option value="pre">프리텐다드 (기본)</option><option value="sys">내 폰 기본 글꼴</option></select></label>
     <label class="f"><span>말풍선 글자 크기</span><select id="sFz"><option value="0.9">작게</option><option value="1">보통</option><option value="1.1">크게</option><option value="1.2">아주 크게</option></select></label>
   </div>
   <p class="tip">내 폰 기본 글꼴: 아이폰은 애플 기본 글꼴, 갤럭시는 휴대폰에 설정해 둔 글꼴로 보여요. 고르면 바로 적용돼요.</p>
-  <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
-  <button class="ok" id="sOk">저장</button>
-  <div class="hr"></div>
-  <div class="f"><span>NAI 이미지 (셀카)</span><small style="margin-top:0">마리나라에 넣어둔 값을 그대로 옮겨 적으면 돼요. 아래 저장 버튼을 눌러야 저장돼요.</small></div>
+  <div class="f"><span>채팅 테마</span><small style="margin-top:0">카카오톡 테마 파일(.ktheme)을 넣으면 배경, 말풍선, 색이 바뀌어요. 누르면 바로 적용돼요.</small></div>
+  <div class="tgrid" id="tGrid"></div>
+  <input type="file" id="tFile" hidden>
+</div><div class="sp" data-p="nai"><h3><button class="bk" aria-label="뒤로">‹</button><span>NAI 이미지</span><button class="x">닫기</button></h3>
+  <p class="tip" style="margin-top:0">마리나라에 넣어둔 값을 그대로 옮겨 적으면 돼요.</p>
   <label class="chk"><input type="checkbox" id="nAuto">캐릭터가 보내는 사진을 자동으로 만들기</label>
   <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 계정 설정 → Get Persistent API Token</small></label>
   <label class="f"><span>모델</span><input id="nModel" spellcheck="false" autocapitalize="off"></label>
@@ -934,14 +945,13 @@ function setSheet(){
   <label class="f"><span>테스트용 태그</span><input id="nTest" spellcheck="false" autocapitalize="off"><small>접두사 뒤에 붙여서 한 장 만들어 봐요. 캐릭터 프롬프트도 여기에 같이 넣어 보면 돼요.</small></label>
   <button class="sub" id="nGo">이미지 테스트</button>
   <div class="nres" id="nOut"></div>
-  <div class="hr"></div>
-  <div class="f"><span>채팅 테마</span><small style="margin-top:0">카카오톡 테마 파일(.ktheme)을 넣으면 배경, 말풍선, 색이 바뀌어요. 누르면 바로 적용돼요.</small></div>
-  <div class="tgrid" id="tGrid"></div>
-  <input type="file" id="tFile" hidden>
-  <div class="hr"></div>
+  <button class="ok sOk">저장</button>
+</div><div class="sp" data-p="bak"><h3><button class="bk" aria-label="뒤로">‹</button><span>백업</span><button class="x">닫기</button></h3>
   <button class="sub" id="sExp">대화 백업 파일 받기</button>
   <label class="sub" style="display:block;text-align:center;cursor:pointer">백업 파일 불러오기<input type="file" accept=".json,application/json" id="sImp" hidden></label>
-  <p class="tip">백업 파일에는 API 키가 들어가지 않아요.<br>앱 버전 ${VER}</p>`,s=>{
+  <p class="tip">백업 파일에는 API 키가 들어가지 않아요.</p></div>`,s=>{
+    s.onclick=e=>{const g=e.target.closest('[data-go]');if(g){s.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x.dataset.p===g.dataset.go));s.scrollTop=0;return}
+      if(e.target.closest('.bk')){s.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x.dataset.p==='menu'));s.scrollTop=0}};
     let prov=st.prov;const keys={...st.keys},models={...st.models};
     const q=x=>s.querySelector(x);
     const fill=()=>{q('#sKey').value=keys[prov]||'';q('#sModel').value=models[prov]||'';q('#sModel').placeholder=PROV[prov].model||'모델 이름';q('#sMHint').textContent=PROV[prov].model?`비워 두면 ${PROV[prov].model} 사용`:'';q('#sBaseW').style.display=prov==='custom'?'':'none';q('#sBase').value=st.base||''};
@@ -968,7 +978,8 @@ function setSheet(){
     q('#sFont').onchange=()=>{st.font=q('#sFont').value;save();applyFont()};
     q('#sFz').onchange=()=>{st.fz=+q('#sFz').value;save();applyFont();if(curId)render()};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
-    q('#sOk').onclick=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
+    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
+    s.querySelectorAll('.sOk').forEach(b=>b.onclick=doSave);
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
     q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=fix(JSON.parse(fr.result));if(!confirm(`채팅방 ${d.rooms.length}개를 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;d.set.keys=S.set.keys;S=d;save();closeSheet();renderList();toast('불러왔어요')}catch(_){toast('백업 파일이 올바르지 않아요')}};fr.readAsText(f)};
   });
