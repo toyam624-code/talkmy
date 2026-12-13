@@ -715,6 +715,7 @@ function sysPrompt(r){
 - 이 대화의 수위 단계는 ${sp}이다. (1: 은근한 플러팅까지 / 2: 수위 있는 대화와 사진 가능 / 3: 제한 없음)
 - 수위를 어떻게 표현할지는 ${r.name}의 성격이 정한다. 수줍은 성격이면 당황하고 튕기면서도 결국 응하고, 대담한 성격이면 직설적으로 응한다.
 ${sp>=2?`- 수위 있는 사진을 요청받으면 성격대로 반응하되 거절만 반복하지 않는다. 사진은 [사진: 상황]으로 짧게 보낸다.\n`:''}- 평범한 일상 대화도 똑같이 중요하다. 수위 쪽으로만 흘러가지 않게 한다.`;
+  if(sp>=2&&(S.set.nsfwRule||'').trim())s+=`\n\n[수위 지침]\n`+S.set.nsfwRule.trim().replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   const dd=dInfo(r);if(dd)s+=dd.past?`\n\n[기념일] ${r.dday.label||'기준일'}: 오늘이 ${dd.n}일째다 (시작일 ${ymd(dd.st)}).`:`\n\n[기념일] ${r.dday.label||'기준일'}까지 ${dd.n}일 남았다 (${ymd(dd.st)}).`;
   {const t0=today0(),up=(r.events||[]).map(e=>({e,n:nextOcc(e,t0)})).map(x=>({...x,g:Math.round((x.n-t0)/864e5)})).filter(x=>x.g>=0&&x.g<=7);
    if(dd&&dd.past&&(dd.n%100===0))up.unshift({e:{name:`${r.dday.label||'기준일'} ${dd.n}일`},n:t0,g:0});
@@ -1028,6 +1029,7 @@ function setSheet(pg){
     <label class="f"><span>기억할 말풍선 수</span><input id="sCtx" type="number" min="4" step="10" value="${st.ctx}"></label>
   </div>
   <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
+  <label class="f"><span>수위 지침 (직접 입력)</span><textarea id="sNsfw" style="min-height:120px" placeholder="수위 단계 2 이상인 방에서만 들어가요. 원하는 묘사 지침을 자유롭게 적으세요.">${esc(st.nsfwRule||'')}</textarea><small>{{char}}는 캐릭터 이름, {{user}}는 내 이름으로 바뀌어요. SillyTavern 매크로({{getvar}} 등)는 이 앱에서 작동하지 않으니 그냥 설명문으로 적어 주세요.</small></label>
   <button class="ok sOk">저장</button>
 </div><div class="sp" data-p="look"><h3><button class="bk" aria-label="뒤로">‹</button><span>화면</span><button class="x">닫기</button></h3>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -1109,7 +1111,7 @@ function setSheet(pg){
     q('#sFont').onchange=()=>{st.font=q('#sFont').value;save();applyFont()};
     q('#sFz').onchange=()=>{st.fz=+q('#sFz').value;save();applyFont();if(curId)render()};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
-    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,extra:q('#nExtra').value.trim(),tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
+    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,extra:q('#nExtra').value.trim(),tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE,nsfwRule:q('#sNsfw').value});save();closeSheet();toast('저장했어요')};
     s.querySelectorAll('.sOk').forEach(b=>b.onclick=doSave);
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
     q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=fix(JSON.parse(fr.result));if(!confirm(`채팅방 ${d.rooms.length}개를 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;d.set.keys=S.set.keys;S=d;save();closeSheet();renderList();toast('불러왔어요')}catch(_){toast('백업 파일이 올바르지 않아요')}};fr.readAsText(f)};
