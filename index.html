@@ -298,7 +298,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-21';
+const KEY='aitalk.v1',VER='2026.12.14-22';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -725,8 +725,11 @@ ${sp>=2?`- 수위 있는 사진을 요청받으면 성격대로 반응하되 거
 }
 function buildMsgs(r,imgMap={}){
   const out=[];
-  for(const m of r.msgs.slice(-Math.max(4,+S.set.ctx||80))){const role=m.r==='u'?'user':'assistant',l=out[out.length-1],im=m.up&&imgMap[m.img]?[imgMap[m.img]]:[];if(l&&l.role===role){l.content+='\n'+m.t;l.imgs.push(...im)}else out.push({role,content:m.t,imgs:im})}
+  let sl=r.msgs.slice(-Math.max(4,+S.set.ctx||80));
+  if(sl.length&&sl[sl.length-1].r==='a'){const pd=sl.filter(m=>m.r==='u'&&m.ts>(r.ansTs||0));if(pd.length)sl=[...sl.filter(m=>!pd.includes(m)),...pd]}
+  for(const m of sl){const role=m.r==='u'?'user':'assistant',l=out[out.length-1],im=m.up&&imgMap[m.img]?[imgMap[m.img]]:[];if(l&&l.role===role){l.content+='\n'+m.t;l.imgs.push(...im)}else out.push({role,content:m.t,imgs:im})}
   if(!out.length||out[0].role!=='user')out.unshift({role:'user',content:'(채팅방에 들어왔다)'});
+  if(out[out.length-1].role!=='user')out.push({role:'user',content:'(이어서 자연스럽게 다음 메시지를 보낸다)'});
   return out;
 }
 async function jget(res){const tx=await res.text();let j;try{j=JSON.parse(tx)}catch(e){j={raw:tx}}if(!res.ok){const m=j.error&&(j.error.message||j.error)||j.message||j.raw||'';throw new Error(`오류 ${res.status}: ${String(typeof m==='string'?m:JSON.stringify(m)).slice(0,180)}`)}return j}
