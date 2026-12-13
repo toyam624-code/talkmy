@@ -228,6 +228,10 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .row.a.first .bub::before{left:-6px;clip-path:polygon(0 0,100% 0,100% 100%)}
 .row.u.first .bub::before{right:-6px;clip-path:polygon(0 0,100% 0,0 100%)}
 .bub.hl{filter:brightness(.9)}
+.tr{font-size:12.5px;color:#5c6670;line-height:1.4;margin:3px 2px 0;max-width:74%;white-space:pre-wrap;word-break:break-word}
+.row.u .tr{text-align:right;align-self:flex-end}
+.bub.trbtn{cursor:pointer}
+.bub .trtag{display:inline-block;margin-left:5px;font-size:11px;opacity:.5;vertical-align:1px}
 .meta{display:flex;flex-direction:column;font-size:10.5px;color:#4f5a66;white-space:nowrap;line-height:1.25;flex:none}
 .row.u .meta{align-items:flex-end}
 .rd{color:#e8b300;font-weight:700;font-style:normal;font-size:11px}
@@ -320,7 +324,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-39';
+const KEY='aitalk.v1',VER='2026.12.14-40';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -386,6 +390,8 @@ function bubble(m,i){
     if(m.gen==='wait')return `<div class="bub ph wait" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 받는 중…</span></div>`;
     if(m.gen==='fail')return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 생성 실패: ${esc((m.err||'').slice(0,80))}</span><button class="rg" data-rg="${i}">다시 생성</button></div>`;
     return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span>${!m.up&&S.set.nai&&S.set.nai.token?`<button class="rg" data-rg="${i}">사진 만들기</button>`:''}</div>`;}
+  const mode=S.rooms.find(x=>x.id===curId);
+  if(m.tr&&mode&&(mode.trMode||'always')==='tap')return `<div class="bub trbtn" data-i="${i}" data-tr="${i}">${esc(m.showtr?m.t+'\n':m.t)}${m.showtr?`<span class="tr" style="display:block;margin-top:3px">${esc(m.tr)}</span>`:'<span class="trtag">번역</span>'}</div>`;
   return `<div class="bub" data-i="${i}">${esc(m.t)}</div>`;
 }
 
@@ -683,7 +689,9 @@ function render(){
     const first=newDay||!p||k(p)!==k(m),last=!n||k(n)!==k(m);
     const unread=m.r==='u'&&m.ts>(r.readAt||0);
     const meta=`<span class="meta">${unread?'<i class="rd">1</i>':''}${last?`<time>${fmtTime(d)}</time>`:''}</span>`;
-    const bub=`<div class="line">${bubble(m,i)}${meta}</div>`;
+    const trMode=m.tr?(r.trMode||'always'):'';
+    const trLine=(m.tr&&trMode==='always')?`<div class="tr">${esc(m.tr)}</div>`:'';
+    const bub=`<div class="line">${bubble(m,i)}${meta}</div>${trLine}`;
     h+=m.r==='a'?`<div class="row a${first?' first':''}"><div class="pf">${first?`<img src="${av(r)}" alt="">`:''}</div><div class="col">${first?`<div class="nm">${esc(r.name)}</div>`:''}${bub}</div></div>`
                :`<div class="row u${first?' first':''}"><div class="col">${bub}</div></div>`;
   });
@@ -691,7 +699,7 @@ function render(){
   log.innerHTML=h+errHtml;toBottom();
 }
 function showErr(msg){errHtml=`<div class="err"><span>${esc(msg)}</span><button id="retry">다시 시도</button></div>`;render()}
-log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cur();if(r)r.ansTs=0;reply()}});
+log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cur();if(r)r.ansTs=0;reply()}const tb=e.target.closest('[data-tr]');if(tb){const r=cur(),m=r&&r.msgs[+tb.dataset.tr];if(m&&m.tr){m.showtr=!m.showtr;render()}}});
 
 /* input */
 const coarse=matchMedia('(pointer:coarse)').matches;
@@ -759,6 +767,7 @@ ${sp>=2?`- 수위 있는 사진을 요청받으면 성격대로 반응하되 거
    if(dd&&dd.past&&(dd.n%100===0))up.unshift({e:{name:`${r.dday.label||'기준일'} ${dd.n}일`},n:t0,g:0});
    if(dd&&dd.past&&dd.n>1&&dd.st.getMonth()===t0.getMonth()&&dd.st.getDate()===t0.getDate())up.unshift({e:{name:`${r.dday.label||'기준일'} ${t0.getFullYear()-dd.st.getFullYear()}주년`},n:t0,g:0});
    if(up.length)s+=`\n\n[다가오는 날]\n`+up.map(x=>`- ${x.e.name}: ${x.g?x.g+'일 뒤':'오늘'} (${ymd(x.n)})`).join('\n');}
+  if(r.trans)s+=`\n\n[언어 병기]\n- ${r.name}의 모든 메시지는 ${r.transLang||'영어'}로 쓴다.\n- 각 메시지 끝에, 그 메시지의 한국어 번역을 ⟦ ⟧ 안에 넣는다. 예: Hey, where are you? ⟦야, 어디야?⟧\n- [이모티콘: …], [사진: …] 줄에는 번역을 붙이지 않는다.`;
   const d=new Date();s+=`\n\n[현재 시각] ${fmtDay(d)} ${fmtTime(d)}`;
   return s;
 }
@@ -808,7 +817,7 @@ async function llm(sys,msgs,o={}){
   return t;
 }
 function split(t,name){
-  return t.replace(/<think>[\s\S]*?<\/think>/g,'').split(/\n+/).map(s=>s.trim().replace(new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“](.*)["”]$/,'$1').trim()).filter(Boolean).flatMap(l=>l.split(/(\[\s*(?:이모티콘|사진)\s*[:：][^\]]*\])/).map(x=>x.trim()).filter(Boolean));
+  return t.replace(/<think>[\s\S]*?<\/think>/g,'').split(/\n+/).map(s=>s.trim().replace(new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“](.*)["”]$/,'$1').trim()).filter(Boolean).flatMap(l=>l.split(/(\[\s*(?:이모티콘|사진)\s*[:：][^\]]*\])/).map(x=>x.trim()).filter(Boolean)).map(s=>{const m=s.match(/^([\s\S]*?)\s*⟦([\s\S]*?)⟧\s*$/);return m?{t:m[1].trim(),tr:m[2].trim()}:{t:s}});
 }
 let ctl=null,delivering=false,timerOn=false;
 async function reply(){
@@ -826,8 +835,8 @@ async function reply(){
     if(!parts.length)throw new Error('빈 답장이 왔어요');
     delivering=true;r.ansTs=snap;
     for(let i=0;i<parts.length;i++){
-      if(i>0){typingFor=rid;if(curId===rid)render();await sleep(Math.min(1800,450+parts[i].length*45))}
-      const nm={r:'a',t:parts[i],ts:Date.now()};r.msgs.push(nm);r.up=Date.now();save();
+      if(i>0){typingFor=rid;if(curId===rid)render();await sleep(Math.min(1800,450+parts[i].t.length*45))}
+      const nm={r:'a',t:parts[i].t,ts:Date.now()};if(parts[i].tr)nm.tr=parts[i].tr;r.msgs.push(nm);r.up=Date.now();save();
       if(PR.test(nm.t)&&S.set.nai&&S.set.nai.token&&S.set.nai.auto)makePic(r,nm);
       typingFor=null;if(curId===rid)render();
     }
@@ -999,6 +1008,14 @@ function roomSheet(r){
   <label class="f"><span>내 설정</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
   </div>
   <label class="f"><span>수위 단계</span><select id="rSp">${[['0','0 · 일상만'],['1','1 · 은근한 플러팅까지'],['2','2 · 수위 있는 대화와 사진 가능'],['3','3 · 제한 없음']].map(([v,t])=>`<option value="${v}"${String(r?spice(r):0)===v?' selected':''}>${t}</option>`).join('')}</select><small>대화와 사진의 수위를 정해요. 1 이상이면 둘 다 성인이라는 전제가 들어가고, 2 이상이면 사진도 분위기에 맞게 만들어져요. 표현 방식은 캐릭터 성격을 따라요.</small></label>
+  <label class="chk"><input type="checkbox" id="rTrans"${r&&r.trans?' checked':''}>언어 병기 (외국어 캐릭터)</label>
+  <div id="rTransW" style="${r&&r.trans?'':'display:none'}">
+    <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <label class="f"><span>원문 언어</span><input id="rTransL" value="${esc(r&&r.transLang||'')}" placeholder="예: 영어, 일본어"></label>
+      <label class="f"><span>번역 보기</span><select id="rTransM"><option value="always"${(r&&r.trMode||'always')==='always'?' selected':''}>항상 보이기</option><option value="tap"${r&&r.trMode==='tap'?' selected':''}>눌러서 보기</option></select></label>
+    </div>
+    <p class="tip" style="margin-top:4px">캐릭터가 원문 언어로 말하고, 아래에 한국어 번역이 붙어요.</p>
+  </div>
   <label class="f"><span>NAI 캐릭터 프롬프트</span><textarea id="rNai" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="1girl, black hair, short hair, purple eyes, …">${esc(r?r.naiChar||'':'')}</textarea><small>사진 속 캐릭터의 생김새를 영어 태그로 적어요. 얼굴·머리·눈·체형처럼 안 바뀌는 것만 넣고, 옷은 아래 옷장에 넣어요.</small></label>
   <div class="f"><span>옷장 (NAI 의상)</span><small style="margin-top:0">첫 번째가 기본 의상이에요. 사진을 만들 때 AI가 상황에 맞는 옷을 골라요. 대화에 옷 얘기가 나오면 그걸 우선해요.</small></div>
   <div id="wList"></div><button class="sub" id="wAdd" style="margin-top:6px">+ 의상 추가</button>
@@ -1017,11 +1034,12 @@ function roomSheet(r){
     wl.onclick=e=>{const d=e.target.closest('[data-wd]');if(d){wd.splice(+d.dataset.wd,1);drawW()}};
     s.querySelector('#wAdd').onclick=()=>{wd.push({n:'',t:''});drawW()};
     const pm=()=>{s.querySelector('#rManual').hidden=!!s.querySelector('#rPid').value};pm();s.querySelector('#rPid').onchange=pm;
+    const tw=()=>{s.querySelector('#rTransW').style.display=s.querySelector('#rTrans').checked?'':'none'};s.querySelector('#rTrans').onchange=tw;
     s.querySelector('#rRe').onclick=async e=>{e.preventDefault();if(!img)return;const c=await cropImg(img);if(c){img=c;s.querySelector('#rAv').src=img}};
     s.querySelector('#rOk').onclick=()=>{
       const name=s.querySelector('#rName').value.trim();if(!name)return toast('캐릭터 이름을 넣어 주세요');
       const o=r||{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),msgs:[],up:Date.now(),readAt:0};
-      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),pid:s.querySelector('#rPid').value,me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),spice:+s.querySelector('#rSp').value,wardrobe:wd.map(w=>({n:w.n.trim(),t:w.t.trim()})).filter(w=>w.n&&w.t),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
+      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),pid:s.querySelector('#rPid').value,me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),spice:+s.querySelector('#rSp').value,trans:s.querySelector('#rTrans').checked,transLang:s.querySelector('#rTransL').value.trim(),trMode:s.querySelector('#rTransM').value,wardrobe:wd.map(w=>({n:w.n.trim(),t:w.t.trim()})).filter(w=>w.n&&w.t),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
       if(o.pid)S.set.lastPid=o.pid;
       if(isNew){o.greet=s.querySelector('#rGreet').value.trim();greet(o);S.rooms.push(o)}
       save();closeSheet();renderList();
