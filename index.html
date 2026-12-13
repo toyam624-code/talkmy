@@ -59,7 +59,27 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 
 <style>
 #chat{background:var(--kbg)}
-#chat h2{flex:1;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+#chat h2{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ct{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding-left:2px;line-height:1.25}
+.dd{font-size:12px;color:#44546a;display:inline-flex;align-items:center;gap:3px;padding:1px 0}
+.dd svg{width:11px;height:11px;fill:#e9637d}
+.ddbig{text-align:center;padding:18px 0 8px}
+.ddbig b{display:block;font-size:40px;font-weight:800;letter-spacing:-.04em;color:#e9637d;line-height:1.1}
+.ddbig span{font-size:14px;color:#666}
+.ms{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.ms:last-child{border:0}.ms small{color:var(--sub);font-size:13px;display:block;margin-top:2px}.ms em{font-style:normal;font-weight:700;color:#e9637d;font-size:14px}
+#crop{position:absolute;inset:0;background:rgba(0,0,0,.82);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;touch-action:none}
+#crop.on{display:flex}
+#crop h3{font-size:17px;font-weight:700;margin-bottom:16px}
+#cv{width:min(280px,78vw);aspect-ratio:1;position:relative;overflow:hidden;border-radius:16px;background:#111;cursor:grab}
+#cv img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#cv i{position:absolute;inset:0;border-radius:38%;box-shadow:0 0 0 999px rgba(0,0,0,.5);outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;pointer-events:none}
+#cz{width:min(280px,78vw);margin:20px 0 6px;accent-color:#fee500}
+#crop p{font-size:13px;color:#bbb}
+.cb{display:flex;gap:8px;width:min(280px,78vw);margin-top:18px}
+.cb button{flex:1;padding:13px;border-radius:12px;background:#333;font-weight:600}
+.cb .ok{margin:0;background:var(--yel);color:#3a1d1d}
+.avp .re{background:#f1f1f1;padding:9px 14px;border-radius:10px;font-size:14px}
 #log{flex:1;overflow-y:auto;padding:4px 10px 14px;overscroll-behavior:contain}
 .day{text-align:center;margin:16px 0 6px}
 .day span{display:inline-block;background:rgba(0,0,0,.13);color:#fff;font-size:12px;padding:4px 12px;border-radius:20px}
@@ -118,7 +138,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <section class="scr off" id="chat">
   <header class="top">
     <button class="ib" id="bBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h2 id="cName"></h2>
+    <div class="ct"><h2 id="cName"></h2><button class="dd" id="cDday" hidden></button></div>
     <button class="ib" id="bMenu" aria-label="채팅방 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div id="log"></div>
@@ -163,6 +183,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 </style>
 <div id="ov"><div id="sheet"></div></div>
 <div id="toast"></div>
+<div id="crop"><h3>사진 조절</h3><div id="cv"><img id="cImg" alt=""><i></i></div><input type="range" id="cz" min="1" max="4" step="0.01" value="1" aria-label="확대"><p>끌어서 위치를, 막대로 크기를 맞춰 주세요</p><div class="cb"><button id="cNo">취소</button><button id="cOk" class="ok">완료</button></div></div>
 </div>
 
 <script>
@@ -264,11 +285,37 @@ $('#rooms').addEventListener('click',e=>{
 $('#bNew').onclick=()=>roomSheet();
 $('#bSet').onclick=()=>setSheet();
 
+/* d-day */
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.5.9-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const ymd=d=>`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+function dInfo(r){
+  if(!r||!r.dday||!r.dday.date)return null;
+  const st=pd(r.dday.date),diff=Math.round((today0()-st)/864e5),lb=r.dday.label||'';
+  if(diff>=0){const n=diff+1;return{past:true,n,st,text:lb?`${lb} ${n}일`:`D+${n}`}}
+  return{past:false,n:-diff,st,text:`${lb?lb+' ':''}D-${-diff}`};
+}
+function setHead(r){$('#cName').textContent=r.name;const d=dInfo(r),b=$('#cDday');if(d){b.innerHTML=HEART+esc(d.text);b.hidden=false}else b.hidden=true}
+$('#cDday').onclick=()=>{
+  const r=cur(),d=dInfo(r);if(!d)return;
+  let list='';
+  if(d.past){
+    const t=today0(),ms=[];
+    for(let k=1;k<=100;k++)ms.push({nm:`${k*100}일`,dt:new Date(d.st.getFullYear(),d.st.getMonth(),d.st.getDate()+k*100-1)});
+    for(let y=1;y<=50;y++)ms.push({nm:`${y}주년`,dt:new Date(d.st.getFullYear()+y,d.st.getMonth(),d.st.getDate())});
+    list=ms.filter(m=>m.dt>=t).sort((a,b)=>a.dt-b.dt).slice(0,6).map(m=>{const g=Math.round((m.dt-t)/864e5);return `<div class="ms"><div>${m.nm}<small>${ymd(m.dt)}</small></div><em>${g?'D-'+g:'오늘'}</em></div>`}).join('');
+  }
+  sheet(`<h3><span>${esc(r.dday.label||'디데이')}</span><button class="x">닫기</button></h3>
+  <div class="ddbig"><b>${d.past?d.n+'일':'D-'+d.n}</b><span>${ymd(d.st)}${d.past?'부터':''}</span></div>
+  ${list?`<div class="f"><span>다가오는 기념일</span></div>${list}`:''}`);
+};
+
 /* chat */
 const log=$('#log'),inp=$('#inp');
 function openRoom(id,push=true){
   curId=id;const r=cur();if(!r)return;
-  $('#cName').textContent=r.name;$('#chat').classList.remove('off');theme('#b2c7da');
+  setHead(r);$('#chat').classList.remove('off');theme('#b2c7da');
   if(push)history.pushState({room:id},'');
   render();
 }
@@ -331,6 +378,7 @@ function sysPrompt(r){
   if(r.prompt)s+=`\n\n[${r.name} 설정]\n`+r.prompt.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   if(r.persona)s+=`\n\n[${me} 설정]\n`+r.persona.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   s+=`\n\n[이모티콘·사진]\n- 감정 표현이 필요할 때 가끔(자주 말고) 한 줄 전체를 [이모티콘: 이름] 형식으로 보낼 수 있다. 쓸 수 있는 이름: ${ANI.flatMap(a=>EMO.map(e=>a+' '+e)).join(', ')}\n- 상황을 보여줄 때 가끔 한 줄 전체를 [사진: 장면 설명] 형식으로 보낼 수 있다.\n- 상대가 보낸 [이모티콘: …], [사진: …]도 같은 의미로 이해한다.`;
+  const dd=dInfo(r);if(dd)s+=dd.past?`\n\n[기념일] ${r.dday.label||'기준일'}: 오늘이 ${dd.n}일째다 (시작일 ${ymd(dd.st)}).`:`\n\n[기념일] ${r.dday.label||'기준일'}까지 ${dd.n}일 남았다 (${ymd(dd.st)}).`;
   const d=new Date();s+=`\n\n[현재 시각] ${fmtDay(d)} ${fmtTime(d)}`;
   return s;
 }
@@ -437,26 +485,50 @@ function sheet(html,mount){const s=$('#sheet');s.innerHTML=html;$('#ov').classLi
 function closeSheet(){$('#ov').classList.remove('on');document.querySelectorAll('.bub.hl').forEach(b=>b.classList.remove('hl'))}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('.x'))closeSheet()});
 
+function loadFile(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1400,k=Math.min(1,M/Math.max(im.width,im.height));if(k===1)return res(fr.result);const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.92))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function cropImg(src){return new Promise(done=>{
+  const box=$('#crop'),cv=$('#cv'),img=$('#cImg'),z=$('#cz');
+  const im=new Image();im.onload=()=>{
+    let V=cv.clientWidth||280,base,x=0,y=0,drag=null;const pts=new Map();let pinch=0,pz=1;
+    const fitBase=()=>{V=cv.clientWidth||280;base=Math.max(V/im.width,V/im.height)};
+    const draw=()=>{const s=base*z.value,w=im.width*s,hh=im.height*s,mx=(w-V)/2,my=(hh-V)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.width=w+'px';img.style.height=hh+'px';img.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`};
+    img.src=src;z.value=1;box.classList.add('on');fitBase();draw();
+    z.oninput=draw;
+    cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)drag=[e.clientX,e.clientY,x,y];if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);pz=+z.value}};
+    cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];z.value=Math.max(1,Math.min(4,pz*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch));draw()}else if(drag){x=drag[2]+e.clientX-drag[0];y=drag[3]+e.clientY-drag[1];draw()}};
+    cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size===1){const p=[...pts.values()][0];drag=[p[0],p[1],x,y]}else if(!pts.size)drag=null};
+    cv.onwheel=e=>{e.preventDefault();z.value=Math.max(1,Math.min(4,+z.value-e.deltaY*.002));draw()};
+    const end=v=>{box.classList.remove('on');cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=cv.onwheel=null;done(v)};
+    $('#cNo').onclick=()=>end(null);
+    $('#cOk').onclick=()=>{const O=256,s=base*z.value,c=document.createElement('canvas');c.width=c.height=O;const g=c.getContext('2d'),k=O/V,w=im.width*s*k,hh=im.height*s*k;g.fillStyle='#fff';g.fillRect(0,0,O,O);g.drawImage(im,O/2+x*k-w/2,O/2+y*k-hh/2,w,hh);end(c.toDataURL('image/jpeg',.88))};
+  };im.onerror=()=>done(null);im.src=src;
+})}
 function readImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const z=200,c=document.createElement('canvas');c.width=c.height=z;const k=Math.max(z/im.width,z/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(z-w)/2,(z-h)/2,w,h);res(c.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 
 function roomSheet(r){
   const isNew=!r;let img=r?r.img:'';
   sheet(`<h3><span>${isNew?'새 채팅방':'채팅방 설정'}</span><button class="x">닫기</button></h3>
-  <div class="avp"><img id="rAv" src="${esc(img||DEF_AV)}" alt=""><label>프로필 사진 고르기<input type="file" accept="image/*" id="rImg"></label></div>
+  <div class="avp"><img id="rAv" src="${esc(img||DEF_AV)}" alt=""><label>사진 고르기<input type="file" accept="image/*" id="rImg"></label><button class="re" id="rRe"${img?"":" hidden"}>위치 조절</button></div>
   <label class="f"><span>캐릭터 이름</span><input id="rName" value="${esc(r?r.name:'')}" placeholder="예: 도휘준" maxlength="40"></label>
   <label class="f"><span>캐릭터 설정</span><textarea id="rPrompt" placeholder="성격, 말투, 관계, 세계관 등을 자유롭게 적어 주세요">${esc(r?r.prompt:'')}</textarea><small>{{char}}는 캐릭터 이름, {{user}}는 내 이름으로 바뀌어요.</small></label>
   <label class="f"><span>이 방에서 쓸 내 이름</span><input id="rMe" value="${esc(r?r.me||'':'')}" placeholder="비우면 기본 이름(${esc(S.set.me)}) 사용"></label>
   <label class="f"><span>내 설정 (페르소나)</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
+  <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">
+    <label class="f"><span>디데이 이름</span><input id="rDl" value="${esc(r&&r.dday?r.dday.label:'')}" placeholder="사귄 지"></label>
+    <label class="f"><span>기준 날짜</span><input id="rDd" type="date" value="${esc(r&&r.dday?r.dday.date:'')}"></label>
+  </div>
+  <p class="tip">날짜를 넣으면 채팅방 위에 디데이가 떠요. 지난 날짜는 1일부터 세고, 앞으로 올 날짜는 D-로 보여요. 비우면 꺼져요.</p>
   ${isNew?`<label class="f"><span>첫 메시지 (선택)</span><textarea id="rGreet" style="min-height:70px" placeholder="캐릭터가 먼저 보낼 카톡. 줄을 바꾸면 말풍선이 나뉘어요"></textarea></label>`:''}
   <button class="ok" id="rOk">${isNew?'채팅 시작하기':'저장'}</button>`,s=>{
-    s.querySelector('#rImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await readImg(f);s.querySelector('#rAv').src=img}catch(_){toast('이미지를 읽을 수 없어요')}};
+    s.querySelector('#rImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await cropImg(await loadFile(f));if(c){img=c;s.querySelector('#rAv').src=img;s.querySelector('#rRe').hidden=false}}catch(_){toast('이미지를 읽을 수 없어요')}};
+    s.querySelector('#rRe').onclick=async e=>{e.preventDefault();if(!img)return;const c=await cropImg(img);if(c){img=c;s.querySelector('#rAv').src=img}};
     s.querySelector('#rOk').onclick=()=>{
       const name=s.querySelector('#rName').value.trim();if(!name)return toast('캐릭터 이름을 넣어 주세요');
       const o=r||{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),msgs:[],up:Date.now(),readAt:0};
-      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim()});
+      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
       if(isNew){o.greet=s.querySelector('#rGreet').value.trim();greet(o);S.rooms.push(o)}
       save();closeSheet();renderList();
-      if(isNew)openRoom(o.id);else{$('#cName').textContent=o.name;render()}
+      if(isNew)openRoom(o.id);else{setHead(o);render()}
     };
   });
 }
