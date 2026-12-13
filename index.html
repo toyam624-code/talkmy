@@ -79,6 +79,12 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .cb{display:flex;gap:8px;width:min(280px,78vw);margin-top:18px}
 .cb button{flex:1;padding:13px;border-radius:12px;background:#333;font-weight:600}
 .cb .ok{margin:0;background:var(--yel);color:#3a1d1d}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.tc{border:2px solid transparent;border-radius:14px;background:#f5f5f5;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.3;position:relative}
+.tc.on{border-color:#e0b800;background:#fffbe0}
+.tc img,.tc .ti{width:52px;height:52px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 6px;background:#b2c7da}
+.tc .ti{display:grid;place-items:center;font-size:26px;color:#999;background:#fff;border:1.5px dashed #ccc}
+.tc .tdel{position:absolute;top:2px;right:4px;font-size:16px;color:#999;padding:2px 5px}
 .avp .re{background:#f1f1f1;padding:9px 14px;border-radius:10px;font-size:14px}
 #log{flex:1;overflow-y:auto;padding:4px 10px 14px;overscroll-behavior:contain}
 .day{text-align:center;margin:16px 0 6px}
@@ -150,6 +156,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
   <div id="emo"><div class="etabs" id="eTabs"></div><div class="egrid" id="eGrid"></div></div>
 </section>
 
+<style id="thm"></style>
 <style>
 #ov{position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 #ov.on{opacity:1;pointer-events:auto}
@@ -256,7 +263,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cur=()=>S.rooms.find(r=>r.id===curId);
-const av=r=>r&&r.img?r.img:DEF_AV;
+let THP='';
+const av=r=>r&&r.img?r.img:(THP||DEF_AV);
 const p2=n=>String(n).padStart(2,'0');
 const fmtTime=d=>{const h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${p2(d.getMinutes())}`};
 const W='일월화수목금토';
@@ -270,6 +278,81 @@ const vv=window.visualViewport;
 function fit(){document.documentElement.style.setProperty('--h',(vv?vv.height:innerHeight)+'px');if(vv&&vv.offsetTop)window.scrollTo(0,0);if(curId)toBottom()}
 vv?(vv.addEventListener('resize',fit),vv.addEventListener('scroll',fit)):addEventListener('resize',fit);fit();
 const theme=c=>document.querySelector('meta[name=theme-color]').setAttribute('content',c);
+
+/* themes (.ktheme) */
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const q=indexedDB.open('aitalk',1);q.onupgradeneeded=()=>q.result.createObjectStore('themes',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+  const tx=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('themes',m),r=f(t.objectStore('themes'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+  return{all:()=>tx('readonly',s=>s.getAll()),put:v=>tx('readwrite',s=>s.put(v)),del:id=>tx('readwrite',s=>s.delete(id))}})();
+let THEMES=[];
+function loadScript(src){return new Promise((res,rej)=>{if(window.JSZip)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('압축 해제 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'));document.head.appendChild(s)})}
+function parseCSS(t){t=t.replace(/\/\*[\s\S]*?\*\//g,'');const o={};let m;const re=/([\w-]+)\s*\{([^}]*)\}/g;while(m=re.exec(t)){const b=o[m[1]]={};let n;const pr=/([\w-]+)\s*:\s*([^;]*);/g;while(n=pr.exec(m[2]))b[n[1].trim()]=n[2].trim()}return o}
+async function importTheme(file){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  const zip=await JSZip.loadAsync(file);
+  const files=Object.values(zip.files).filter(f=>!f.dir&&!f.name.includes('__MACOSX'));
+  const cssF=files.find(f=>/KakaoTalkTheme\.css$/i.test(f.name));
+  if(!cssF)throw new Error('카카오톡 테마 파일이 아니에요 (KakaoTalkTheme.css 없음)');
+  const C=parseCSS(await cssF.async('string'));
+  const g=(sel,k)=>(C[sel]||{})[k]||'';
+  const col=v=>{v=(v||'').trim();return /^#[0-9a-f]{3,8}$/i.test(v)?v:''};
+  const q=v=>(v.match(/'([^']+)'/)||[])[1]||'';
+  let scale=3;
+  async function img(name){
+    if(!name)return '';const base=name.replace(/\.png$/i,'').toLowerCase();
+    for(const [suf,sc] of [['@3x',3],['@2x',2],['',1]]){const f=files.find(f=>f.name.split('/').pop().toLowerCase()===base+suf+'.png');if(f){if(name===q(g('MessageCellStyle-Send','-ios-background-image')))scale=sc;return 'data:image/png;base64,'+await f.async('base64')}}
+    return '';
+  }
+  const nums=v=>(v||'').replace(/'[^']*'/,'').split(/\s+/).map(parseFloat).filter(x=>!isNaN(x));
+  const S1=g('MessageCellStyle-Send','-ios-background-image'),R1=g('MessageCellStyle-Receive','-ios-background-image');
+  const th={id:'t'+Date.now().toString(36),name:q(g('ManifestStyle','-kakaotalk-theme-name'))||file.name.replace(/\.\w+$/,''),
+    c:{main:col(g('MainViewStyle-Primary','background-color')),title:col(g('MainViewStyle-Primary','-ios-text-color')),para:col(g('MainViewStyle-Primary','-ios-paragraph-text-color')),
+       head:col(g('HeaderStyle-Main','-ios-text-color')),chat:col(g('BackgroundStyle-ChatRoom','background-color')),input:col(g('InputBarStyle-Chat','background-color')),
+       sendBg:col(g('InputBarStyle-Chat','-ios-send-normal-background-color')),sendFg:col(g('InputBarStyle-Chat','-ios-send-normal-foreground-color')),btn:col(g('InputBarStyle-Chat','-ios-button-normal-foreground-color')),
+       sTxt:col(g('MessageCellStyle-Send','-ios-text-color')),rTxt:col(g('MessageCellStyle-Receive','-ios-text-color')),unread:col(g('MessageCellStyle-Send','-ios-unread-text-color'))},
+    i:{},sp:nums(S1),rp:nums(R1),spad:nums(g('MessageCellStyle-Send','-ios-title-edgeinsets')),rpad:nums(g('MessageCellStyle-Receive','-ios-title-edgeinsets')),
+    sgpad:nums(g('MessageCellStyle-Send','-ios-group-title-edgeinsets')),rgpad:nums(g('MessageCellStyle-Receive','-ios-group-title-edgeinsets'))};
+  th.i.s1=await img(q(S1));th.i.s2=await img(q(g('MessageCellStyle-Send','-ios-group-background-image')))||th.i.s1;
+  th.i.r1=await img(q(R1));th.i.r2=await img(q(g('MessageCellStyle-Receive','-ios-group-background-image')))||th.i.r1;
+  th.scale=scale;
+  th.i.chat=await img(q(g('BackgroundStyle-ChatRoom','-ios-background-image')));
+  th.i.main=await img(q(g('MainViewStyle-Primary','-ios-background-image')));
+  th.i.prof=await img(q(g('DefaultProfileStyle','-ios-profile-images')));
+  th.i.icon=await img('commonIcoTheme.png');
+  const dim=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.onload=()=>r([im.width,im.height]);im.onerror=()=>r(null);im.src=src});
+  th.ds={s1:await dim(th.i.s1),s2:await dim(th.i.s2),r1:await dim(th.i.r1),r2:await dim(th.i.r2)};
+  await idb.put(th);THEMES.push(th);return th;
+}
+function bubCSS(sel,src,d,pt,pad,sc){
+  if(!src||!d||pt.length<2)return '';
+  const W=d[0],H=d[1],sx=Math.round(pt[0]*sc),sy=Math.round(pt[1]*sc),L=sx,T=sy,R=Math.max(0,W-sx-1),B=Math.max(0,H-sy-1);
+  const [pt_,pl,pb,pr]=pad.length===4?pad:[8,12,8,12];
+  return `${sel}{background:none!important;color:inherit;padding:${pt_}px ${pr}px ${pb}px ${pl}px;border-radius:0!important;isolation:isolate;min-width:${(W/sc).toFixed(1)}px;min-height:${(H/sc).toFixed(1)}px}
+${sel}::before{content:''!important;display:block!important;position:absolute;inset:0!important;left:0!important;right:0!important;width:auto!important;height:auto!important;clip-path:none!important;background:none!important;z-index:-1;border-style:solid;border-width:${T/sc}px ${R/sc}px ${B/sc}px ${L/sc}px;border-image:url("${src}") ${T} ${R} ${B} ${L} fill / ${T/sc}px ${R/sc}px ${B/sc}px ${L/sc}px stretch}`;
+}
+function applyTheme(){
+  const t=THEMES.find(x=>x.id===S.set.theme),el=$('#thm');
+  THP=t&&t.i.prof||'';
+  if(!t){el.textContent='';theme(curId?'#b2c7da':'#ffffff');return}
+  const c=t.c,i=t.i,sc=t.scale||3,N=':not(.stk):not(.ph)';
+  el.textContent=`
+#list{background:${c.main||'#fff'} ${i.main?`url("${i.main}") center top/cover`:''}}
+#list .top{background:transparent}#list h1,#list .ib{color:${c.head||'inherit'}}
+.room b{color:${c.title||'inherit'}}.room p,.room time{color:${c.para||'#888'}}.room p{opacity:.8}
+#chat{background:${c.chat||'#b2c7da'} ${i.chat?`url("${i.chat}") center top/cover`:''}}
+#chat .top{background:transparent;color:${c.head||'inherit'}}#chat .dd{color:${c.head||'#44546a'}}
+.nm{color:${c.head||'#46525e'}}
+.bar{background:${c.input||'#fff'}}.eb{color:${c.btn||'#8a8a8a'}}
+.send.on{background:${c.sendBg||'#fee500'};color:${c.sendFg||'#3a1d1d'}}
+.rd{color:${c.unread||'#e8b300'}}
+.row.u .bub${N}{color:${c.sTxt||'inherit'}}.row.a .bub${N}{color:${c.rTxt||'inherit'}}
+${bubCSS(`.row.u .bub${N}`,i.s2,t.ds.s2,t.sp,t.sgpad.length?t.sgpad:t.spad,sc)}
+${bubCSS(`.row.u.first .bub${N}`,i.s1,t.ds.s1,t.sp,t.spad,sc)}
+${bubCSS(`.row.a .bub${N}`,i.r2,t.ds.r2,t.rp,t.rgpad.length?t.rgpad:t.rpad,sc)}
+${bubCSS(`.row.a.first .bub${N}`,i.r1,t.ds.r1,t.rp,t.rpad,sc)}
+.row{margin-top:0}.row.first{margin-top:8px}`;
+  theme(curId?(c.chat||'#b2c7da'):(c.main||'#ffffff'));
+}
+idb.all().then(a=>{THEMES=a||[];applyTheme();renderList();if(curId)render()}).catch(()=>{});
 
 /* list */
 function renderList(){
@@ -315,11 +398,11 @@ $('#cDday').onclick=()=>{
 const log=$('#log'),inp=$('#inp');
 function openRoom(id,push=true){
   curId=id;const r=cur();if(!r)return;
-  setHead(r);$('#chat').classList.remove('off');theme('#b2c7da');
+  setHead(r);$('#chat').classList.remove('off');curId=id;applyTheme();
   if(push)history.pushState({room:id},'');
   render();
 }
-function closeRoom(){curId=null;emoPanel(false);$('#chat').classList.add('off');theme('#ffffff');renderList();inp.blur()}
+function closeRoom(){curId=null;emoPanel(false);$('#chat').classList.add('off');applyTheme();renderList();inp.blur()}
 $('#bBack').onclick=()=>{history.state&&history.state.room?history.back():closeRoom()};
 addEventListener('popstate',()=>{if($('#ov').classList.contains('on')){closeSheet();if(curId)history.pushState({room:curId},'');return}if(curId)closeRoom()});
 
@@ -553,6 +636,10 @@ function setSheet(){
   <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
   <button class="ok" id="sOk">저장</button>
   <div class="hr"></div>
+  <div class="f"><span>채팅 테마</span><small style="margin-top:0">카카오톡 테마 파일(.ktheme)을 넣으면 배경, 말풍선, 색이 바뀌어요. 누르면 바로 적용돼요.</small></div>
+  <div class="tgrid" id="tGrid"></div>
+  <input type="file" id="tFile" hidden>
+  <div class="hr"></div>
   <button class="sub" id="sExp">대화 백업 파일 받기</button>
   <label class="sub" style="display:block;text-align:center;cursor:pointer">백업 파일 불러오기<input type="file" accept=".json,application/json" id="sImp" hidden></label>
   <p class="tip">백업 파일에는 API 키가 들어가지 않아요.</p>`,s=>{
@@ -562,6 +649,15 @@ function setSheet(){
     const keep=()=>{keys[prov]=q('#sKey').value.trim();models[prov]=q('#sModel').value.trim()};
     fill();
     q('#sProv').onchange=e=>{keep();prov=e.target.value;fill()};
+    const drawT=()=>{q('#tGrid').innerHTML=`<button class="tc${!S.set.theme?' on':''}" data-t=""><img src="${esc(DEF_AV)}" alt="">기본</button>`+THEMES.map(t=>`<button class="tc${S.set.theme===t.id?' on':''}" data-t="${t.id}"><img src="${t.i.icon||t.i.prof||t.i.chat||DEF_AV}" alt="">${esc(t.name)}<span class="tdel" data-d="${t.id}" aria-label="삭제">×</span></button>`).join('')+`<button class="tc" data-add="1"><span class="ti">+</span>테마 추가</button>`};
+    drawT();
+    q('#tGrid').onclick=async e=>{
+      const d=e.target.closest('[data-d]');if(d){e.stopPropagation();const t=THEMES.find(x=>x.id===d.dataset.d);if(t&&confirm(`'${t.name}' 테마를 지울까요?`)){await idb.del(t.id).catch(()=>{});THEMES=THEMES.filter(x=>x!==t);if(S.set.theme===t.id){S.set.theme='';save()}applyTheme();drawT()}return}
+      const b=e.target.closest('.tc');if(!b)return;
+      if(b.dataset.add)return q('#tFile').click();
+      S.set.theme=b.dataset.t;save();applyTheme();drawT();toast('테마를 적용했어요');
+    };
+    q('#tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('테마를 불러오는 중…');try{const t=await importTheme(f);S.set.theme=t.id;save();applyTheme();drawT();renderList();toast(`'${t.name}' 테마를 적용했어요`)}catch(err){toast(err.message||'테마를 읽을 수 없어요')}};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
     q('#sOk').onclick=()=>{keep();Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
