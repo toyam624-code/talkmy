@@ -20,7 +20,7 @@ html,body{height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.025em;color:var(--ink);font-size:15px}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:inherit}
-#app{position:fixed;left:0;right:0;top:0;height:var(--h,100dvh);max-width:560px;margin:0 auto;overflow:hidden;background:#fff}
+#app{position:fixed;left:0;right:0;top:0;height:var(--h,100dvh);max-width:560px;margin:0 auto;overflow:hidden;overflow:clip;background:#fff}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;transition:transform .25s ease}
 .scr.off{transform:translateX(100%)}
 .top{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;min-height:54px;flex:none}
@@ -85,6 +85,9 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .tc img,.tc .ti{width:52px;height:52px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 6px;background:#b2c7da}
 .tc .ti{display:grid;place-items:center;font-size:26px;color:#999;background:#fff;border:1.5px dashed #ccc}
 .tc .tdel{position:absolute;top:2px;right:4px;font-size:16px;color:#999;padding:2px 5px}
+.nres{margin-top:10px;font-size:13px;color:#555;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.nres img{display:block;width:100%;max-width:300px;border-radius:12px;margin:8px auto 0}
+.nres.bad{color:#d33}
 .avp .re{background:#f1f1f1;padding:9px 14px;border-radius:10px;font-size:14px}
 #log{flex:1;overflow-y:auto;padding:4px 10px 14px;overscroll-behavior:contain}
 .day{text-align:center;margin:16px 0 6px}
@@ -196,7 +199,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.13-6';
+const KEY='aitalk.v1',VER='2026.12.13-7';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -258,7 +261,7 @@ function bubble(m,i){
 let S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=null;
 
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return fix(d)}
-function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];return d}
+function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body'},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 꽉 찼어요. 백업 후 대화를 정리해 주세요')}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -353,6 +356,34 @@ ${bubCSS(`.row.a.first .bub${N}`,i.r1,t.ds.r1,t.rp,t.rpad,sc)}
   theme(curId?(c.chat||'#b2c7da'):(c.main||'#ffffff'));
 }
 idb.all().then(a=>{THEMES=a||[];applyTheme();renderList();if(curId)render()}).catch(()=>{});
+
+/* NovelAI */
+async function naiGen(cfg,tags){
+  if(!cfg.token)throw new Error('NAI 토큰을 먼저 넣어 주세요');
+  const [W,H]=(cfg.size||'832x1216').split('x').map(Number);
+  const prompt=[cfg.prefix,tags].map(s=>(s||'').trim()).filter(Boolean).join(', ');
+  const neg=(cfg.neg||'').trim();
+  const seed=+cfg.seed>=0?+cfg.seed:Math.floor(Math.random()*4294967295);
+  const body={input:prompt,model:cfg.model||'nai-diffusion-5-full',action:'generate',parameters:{
+    params_version:3,width:W,height:H,scale:+cfg.scale,sampler:cfg.sampler,steps:+cfg.steps,n_samples:1,
+    ucPreset:+cfg.uc,qualityToggle:false,seed,noise_schedule:cfg.sched,cfg_rescale:+cfg.rescale,
+    negative_prompt:neg,sm:false,sm_dyn:false,dynamic_thresholding:false,legacy:false,legacy_v3_extend:false,
+    add_original_image:false,prefer_brownian:true,deliberate_euler_ancestral_bug:false,
+    characterPrompts:[],
+    v4_prompt:{caption:{base_caption:prompt,char_captions:[]},use_coords:false,use_order:true},
+    v4_negative_prompt:{caption:{base_caption:neg,char_captions:[]},legacy_uc:false}}};
+  let res;
+  try{res=await fetch('https://image.novelai.net/ai/generate-image',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+cfg.token.trim()},body:JSON.stringify(body)})}
+  catch(e){const er=new Error('NAI 서버에 요청이 닿지 않았어요. 브라우저에서 바로 보내는 요청을 NAI가 막고 있을 가능성이 커요 (중계 서버 필요).');er.blocked=true;throw er}
+  if(!res.ok){let m='';try{const j=await res.json();m=j.message||JSON.stringify(j)}catch(_){m=await res.text().catch(()=>'')}
+    throw new Error(`NAI 오류 ${res.status}: ${String(m).slice(0,200)}`+(res.status===401?'\n토큰이 틀렸거나 만료됐어요.':res.status===402?'\nAnlas가 부족하거나 구독이 필요해요.':''))}
+  const buf=await res.arrayBuffer(),u8=new Uint8Array(buf);
+  if(u8[0]===0x89&&u8[1]===0x50)return URL.createObjectURL(new Blob([buf],{type:'image/png'}));
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  const zip=await JSZip.loadAsync(buf),f=Object.values(zip.files).find(f=>/\.(png|webp|jpe?g)$/i.test(f.name));
+  if(!f)throw new Error('응답에서 이미지를 찾지 못했어요');
+  return URL.createObjectURL(await f.async('blob'));
+}
 
 /* list */
 function renderList(){
@@ -636,6 +667,27 @@ function setSheet(){
   <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
   <button class="ok" id="sOk">저장</button>
   <div class="hr"></div>
+  <div class="f"><span>NAI 이미지 (셀카)</span><small style="margin-top:0">마리나라에 넣어둔 값을 그대로 옮겨 적으면 돼요. 아래 저장 버튼을 눌러야 저장돼요.</small></div>
+  <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 계정 설정 → Get Persistent API Token</small></label>
+  <label class="f"><span>모델</span><input id="nModel" spellcheck="false" autocapitalize="off"></label>
+  <label class="f"><span>프롬프트 접두사 (공통 태그)</span><textarea id="nPre" style="min-height:80px" spellcheck="false" autocapitalize="off"></textarea></label>
+  <label class="f"><span>네거티브 프롬프트</span><textarea id="nNeg" style="min-height:70px" spellcheck="false" autocapitalize="off"></textarea></label>
+  <div class="two">
+    <label class="f"><span>단계</span><input id="nSteps" type="number" min="1" max="50"></label>
+    <label class="f"><span>가이던스</span><input id="nScale" type="number" step="0.1"></label>
+    <label class="f"><span>리스케일</span><input id="nRes" type="number" step="0.01" min="0" max="1"></label>
+    <label class="f"><span>UC 프리셋</span><input id="nUc" type="number" min="0" max="4"></label>
+    <label class="f"><span>시드</span><input id="nSeed" type="number"></label>
+    <label class="f"><span>크기</span><select id="nSize"><option value="832x1216">세로</option><option value="1024x1024">정사각</option><option value="1216x832">가로</option></select></label>
+  </div>
+  <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="f"><span>샘플러</span><input id="nSamp" spellcheck="false" autocapitalize="off"></label>
+    <label class="f"><span>노이즈 스케줄</span><input id="nSch" spellcheck="false" autocapitalize="off"></label>
+  </div>
+  <label class="f"><span>테스트용 태그</span><input id="nTest" spellcheck="false" autocapitalize="off"><small>접두사 뒤에 붙여서 한 장 만들어 봐요. 캐릭터 프롬프트도 여기에 같이 넣어 보면 돼요.</small></label>
+  <button class="sub" id="nGo">이미지 테스트</button>
+  <div class="nres" id="nOut"></div>
+  <div class="hr"></div>
   <div class="f"><span>채팅 테마</span><small style="margin-top:0">카카오톡 테마 파일(.ktheme)을 넣으면 배경, 말풍선, 색이 바뀌어요. 누르면 바로 적용돼요.</small></div>
   <div class="tgrid" id="tGrid"></div>
   <input type="file" id="tFile" hidden>
@@ -649,6 +701,13 @@ function setSheet(){
     const keep=()=>{keys[prov]=q('#sKey').value.trim();models[prov]=q('#sModel').value.trim()};
     fill();
     q('#sProv').onchange=e=>{keep();prov=e.target.value;fill()};
+    const NF={nTok:'token',nModel:'model',nPre:'prefix',nNeg:'neg',nSteps:'steps',nScale:'scale',nRes:'rescale',nUc:'uc',nSeed:'seed',nSize:'size',nSamp:'sampler',nSch:'sched',nTest:'test'};
+    for(const[id,k]of Object.entries(NF))q('#'+id).value=st.nai[k]??'';
+    const naiVals=()=>{const o={};for(const[id,k]of Object.entries(NF))o[k]=q('#'+id).value.trim();return o};
+    q('#nGo').onclick=async()=>{const out=q('#nOut'),b=q('#nGo');if(b.disabled)return;b.disabled=true;out.className='nres';out.textContent='생성 중… (10~30초 걸릴 수 있어요)';const t0=Date.now();
+      try{const url=await naiGen(naiVals(),q('#nTest').value);out.innerHTML=`성공! ${((Date.now()-t0)/1000).toFixed(1)}초 걸렸어요.<img src="${url}" alt="">`}
+      catch(e){out.className='nres bad';out.textContent=e.message}
+      b.disabled=false};
     const drawT=()=>{q('#tGrid').innerHTML=`<button class="tc${!S.set.theme?' on':''}" data-t=""><img src="${esc(DEF_AV)}" alt="">기본</button>`+THEMES.map(t=>`<button class="tc${S.set.theme===t.id?' on':''}" data-t="${t.id}"><img src="${t.i.icon||t.i.prof||t.i.chat||DEF_AV}" alt="">${esc(t.name)}<span class="tdel" data-d="${t.id}" aria-label="삭제">×</span></button>`).join('')+`<button class="tc" data-add="1"><span class="ti">+</span>테마 추가</button>`};
     drawT();
     q('#tGrid').onclick=async e=>{
@@ -659,7 +718,7 @@ function setSheet(){
     };
     q('#tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('테마를 불러오는 중…');try{const t=await importTheme(f);S.set.theme=t.id;save();applyTheme();drawT();renderList();toast(`'${t.name}' 테마를 적용했어요`)}catch(err){toast(err.message||'테마를 읽을 수 없어요')}};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
-    q('#sOk').onclick=()=>{keep();Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
+    q('#sOk').onclick=()=>{keep();st.nai=Object.assign(st.nai,naiVals());Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
     q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=fix(JSON.parse(fr.result));if(!confirm(`채팅방 ${d.rooms.length}개를 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;d.set.keys=S.set.keys;S=d;save();closeSheet();renderList();toast('불러왔어요')}catch(_){toast('백업 파일이 올바르지 않아요')}};fr.readAsText(f)};
   });
