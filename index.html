@@ -17,7 +17,7 @@
 :root{--kbg:#b2c7da;--yel:#fee500;--ink:#191919;--sub:#8b8b8b;--line:#eeeeee}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}
-body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.025em;color:var(--ink);font-size:15px}
+body{font-family:var(--ff,'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,sans-serif);letter-spacing:var(--ls,-.025em);color:var(--ink);font-size:15px}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:inherit}
 #app{position:fixed;left:0;right:0;top:0;height:var(--h,100dvh);max-width:560px;margin:0 auto;overflow:hidden;overflow:clip;background:#fff}
@@ -189,7 +189,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .row.u{justify-content:flex-end}
 .row.u .col{align-items:flex-end}
 .row.u .line{flex-direction:row-reverse}
-.bub{padding:8px 11px;border-radius:15px;background:#fff;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-size:15px;line-height:1.42;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+.bub{padding:8px 11px;border-radius:15px;background:#fff;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-size:calc(15px * var(--fz,1));line-height:1.42;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
 .row.u .bub{background:var(--yel)}
 .row.a.first .bub{border-top-left-radius:4px}
 .row.u.first .bub{border-top-right-radius:4px}
@@ -288,7 +288,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-14';
+const KEY='aitalk.v1',VER='2026.12.14-15';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -374,6 +374,11 @@ const vv=window.visualViewport;
 function fit(){document.documentElement.style.setProperty('--h',(vv?vv.height:innerHeight)+'px');if(vv&&vv.offsetTop)window.scrollTo(0,0);if(curId)toBottom()}
 vv?(vv.addEventListener('resize',fit),vv.addEventListener('scroll',fit)):addEventListener('resize',fit);fit();
 const theme=c=>document.querySelector('meta[name=theme-color]').setAttribute('content',c);
+function applyFont(){const R=document.documentElement.style,f=S.set.font||'pre';
+  if(f==='sys'){R.setProperty('--ff',"system-ui,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Samsung One UI','SamsungOneUI','Noto Sans KR','Malgun Gothic',sans-serif");R.setProperty('--ls','0')}
+  else{R.removeProperty('--ff');R.removeProperty('--ls')}
+  R.setProperty('--fz',S.set.fz||1)}
+applyFont();
 
 /* themes (.ktheme) */
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const q=indexedDB.open('aitalk',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('themes'))d.createObjectStore('themes',{keyPath:'id'});if(!d.objectStoreNames.contains('imgs'))d.createObjectStore('imgs')};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
@@ -900,6 +905,11 @@ function setSheet(){
     <label class="f"><span>기본 내 이름</span><input id="sMe" value="${esc(st.me)}"></label>
     <label class="f"><span>기억할 말풍선 수</span><input id="sCtx" type="number" min="4" step="10" value="${st.ctx}"></label>
   </div>
+  <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="f"><span>글꼴</span><select id="sFont"><option value="pre">프리텐다드 (기본)</option><option value="sys">내 폰 기본 글꼴</option></select></label>
+    <label class="f"><span>말풍선 글자 크기</span><select id="sFz"><option value="0.9">작게</option><option value="1">보통</option><option value="1.1">크게</option><option value="1.2">아주 크게</option></select></label>
+  </div>
+  <p class="tip">내 폰 기본 글꼴: 아이폰은 애플 기본 글꼴, 갤럭시는 휴대폰에 설정해 둔 글꼴로 보여요. 고르면 바로 적용돼요.</p>
   <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
   <button class="ok" id="sOk">저장</button>
   <div class="hr"></div>
@@ -954,6 +964,9 @@ function setSheet(){
       S.set.theme=b.dataset.t;save();applyTheme();drawT();toast('테마를 적용했어요');
     };
     q('#tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('테마를 불러오는 중…');try{const t=await importTheme(f);S.set.theme=t.id;save();applyTheme();drawT();renderList();toast(`'${t.name}' 테마를 적용했어요`)}catch(err){toast(err.message||'테마를 읽을 수 없어요')}};
+    q('#sFont').value=st.font||'pre';q('#sFz').value=String(st.fz||1);
+    q('#sFont').onchange=()=>{st.font=q('#sFont').value;save();applyFont()};
+    q('#sFz').onchange=()=>{st.fz=+q('#sFz').value;save();applyFont();if(curId)render()};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
     q('#sOk').onclick=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
