@@ -324,7 +324,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-40';
+const KEY='aitalk.v1',VER='2026.12.14-41';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -767,7 +767,7 @@ ${sp>=2?`- 수위 있는 사진을 요청받으면 성격대로 반응하되 거
    if(dd&&dd.past&&(dd.n%100===0))up.unshift({e:{name:`${r.dday.label||'기준일'} ${dd.n}일`},n:t0,g:0});
    if(dd&&dd.past&&dd.n>1&&dd.st.getMonth()===t0.getMonth()&&dd.st.getDate()===t0.getDate())up.unshift({e:{name:`${r.dday.label||'기준일'} ${t0.getFullYear()-dd.st.getFullYear()}주년`},n:t0,g:0});
    if(up.length)s+=`\n\n[다가오는 날]\n`+up.map(x=>`- ${x.e.name}: ${x.g?x.g+'일 뒤':'오늘'} (${ymd(x.n)})`).join('\n');}
-  if(r.trans)s+=`\n\n[언어 병기]\n- ${r.name}의 모든 메시지는 ${r.transLang||'영어'}로 쓴다.\n- 각 메시지 끝에, 그 메시지의 한국어 번역을 ⟦ ⟧ 안에 넣는다. 예: Hey, where are you? ⟦야, 어디야?⟧\n- [이모티콘: …], [사진: …] 줄에는 번역을 붙이지 않는다.`;
+  if(r.trans)s+=`\n\n[언어 병기 — 매우 중요]\n- ${r.name}의 모든 메시지 내용은 반드시 ${r.transLang||'영어'}로만 쓴다. 한국어로 쓰지 않는다.\n- 메시지 한 줄마다, 그 줄 맨 끝에 한국어 번역을 [번역: ...] 형식으로 붙인다.\n- 예시:\nHey, where are you? [번역: 야, 어디야?]\nI missed you today [번역: 오늘 보고 싶었어]\n- [이모티콘: ...], [사진: ...] 줄에는 [번역: ...]을 붙이지 않는다.\n- 번역을 빠뜨리지 말 것.`;
   const d=new Date();s+=`\n\n[현재 시각] ${fmtDay(d)} ${fmtTime(d)}`;
   return s;
 }
@@ -817,7 +817,7 @@ async function llm(sys,msgs,o={}){
   return t;
 }
 function split(t,name){
-  return t.replace(/<think>[\s\S]*?<\/think>/g,'').split(/\n+/).map(s=>s.trim().replace(new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“](.*)["”]$/,'$1').trim()).filter(Boolean).flatMap(l=>l.split(/(\[\s*(?:이모티콘|사진)\s*[:：][^\]]*\])/).map(x=>x.trim()).filter(Boolean)).map(s=>{const m=s.match(/^([\s\S]*?)\s*⟦([\s\S]*?)⟧\s*$/);return m?{t:m[1].trim(),tr:m[2].trim()}:{t:s}});
+  return t.replace(/<think>[\s\S]*?<\/think>/g,'').split(/\n+/).map(s=>s.trim().replace(new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“](.*)["”]$/,'$1').trim()).filter(Boolean).flatMap(l=>l.split(/(\[\s*(?:이모티콘|사진)\s*[:：][^\]]*\])/).map(x=>x.trim()).filter(Boolean)).map(s=>{let m=s.match(/^([\s\S]*?)\s*(?:\[\s*번역\s*[:：]\s*([\s\S]*?)\]|⟦([\s\S]*?)⟧|【([\s\S]*?)】)\s*$/);return m?{t:m[1].trim(),tr:(m[2]||m[3]||m[4]||'').trim()}:{t:s}});
 }
 let ctl=null,delivering=false,timerOn=false;
 async function reply(){
