@@ -293,7 +293,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-17';
+const KEY='aitalk.v1',VER='2026.12.14-18';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -640,12 +640,12 @@ function render(){
   log.innerHTML=h+errHtml;toBottom();
 }
 function showErr(msg){errHtml=`<div class="err"><span>${esc(msg)}</span><button id="retry">다시 시도</button></div>`;render()}
-log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';reply()}});
+log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cur();if(r)r.ansTs=0;reply()}});
 
 /* input */
 const coarse=matchMedia('(pointer:coarse)').matches;
 function grow(){inp.style.height='40px';inp.style.height=Math.min(inp.scrollHeight,130)+'px';$('#bSend').classList.toggle('on',!!inp.value.trim())}
-inp.addEventListener('input',grow);
+inp.addEventListener('input',()=>{grow();if(timerOn)schedule()});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!coarse&&!e.isComposing){e.preventDefault();send()}});
 $('#bSend').addEventListener('mousedown',e=>e.preventDefault());
 $('#bSend').onclick=send;
@@ -654,7 +654,7 @@ function send(){
   errHtml='';r.msgs.push({r:'u',t,ts:Date.now()});r.up=Date.now();save();
   inp.value='';grow();render();schedule();
 }
-function schedule(){clearTimeout(timer);timer=setTimeout(reply,Math.max(0,+S.set.wait||0)*1000)}
+function schedule(){clearTimeout(timer);timerOn=true;timer=setTimeout(reply,Math.max(0,+S.set.wait||0)*1000)}
 
 /* emoticon panel */
 let eTab='고양이';
@@ -691,18 +691,18 @@ function buildMsgs(r){
   return out;
 }
 async function jget(res){const tx=await res.text();let j;try{j=JSON.parse(tx)}catch(e){j={raw:tx}}if(!res.ok){const m=j.error&&(j.error.message||j.error)||j.message||j.raw||'';throw new Error(`오류 ${res.status}: ${String(typeof m==='string'?m:JSON.stringify(m)).slice(0,180)}`)}return j}
-async function callAI(r){return llm(sysPrompt(r),buildMsgs(r))}
+async function callAI(r,signal){return llm(sysPrompt(r),buildMsgs(r),{signal})}
 async function llm(sys,msgs,o={}){
   const st=S.set,p=st.prov,key=(st.keys[p]||'').trim(),model=(st.models[p]||PROV[p].model||'').trim();
   if(!key)throw new Error('설정에서 API 키를 먼저 넣어 주세요');
   if(!model)throw new Error('설정에서 모델 이름을 넣어 주세요');
   const temp=o.temp??+st.temp,max=o.max||+st.max||1024;
   if(p==='anthropic'){
-    const j=await jget(await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:max,temperature:Math.min(1,temp),system:sys,messages:msgs})}));
+    const j=await jget(await fetch('https://api.anthropic.com/v1/messages',{signal:o.signal,method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:max,temperature:Math.min(1,temp),system:sys,messages:msgs})}));
     return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
   }
   if(p==='gemini'){
-    const j=await jget(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:temp,maxOutputTokens:max+8192}})}));
+    const j=await jget(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{signal:o.signal,method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{temperature:temp,maxOutputTokens:max+8192}})}));
     const c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts?c.content.parts.filter(x=>!x.thought).map(x=>x.text||'').join(''):'';
     if(!t)throw new Error('빈 답장이 왔어요'+(c&&c.finishReason?` (${c.finishReason})`:j.promptFeedback?' (필터 차단)':''));
     return t;
@@ -714,7 +714,7 @@ async function llm(sys,msgs,o={}){
   if(p==='openai'){body.max_completion_tokens=max;if(!reason)body.temperature=temp}else{body.max_tokens=max;body.temperature=temp}
   const h={'content-type':'application/json','authorization':'Bearer '+key};
   if(p==='openrouter'){h['HTTP-Referer']=location.origin;h['X-Title']='AI톡'}
-  const j=await jget(await fetch(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify(body)}));
+  const j=await jget(await fetch(base+'/chat/completions',{signal:o.signal,method:'POST',headers:h,body:JSON.stringify(body)}));
   const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(!t)throw new Error('빈 답장이 왔어요');
   return t;
@@ -722,27 +722,33 @@ async function llm(sys,msgs,o={}){
 function split(t,name){
   return t.replace(/<think>[\s\S]*?<\/think>/g,'').split(/\n+/).map(s=>s.trim().replace(new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“](.*)["”]$/,'$1').trim()).filter(Boolean).flatMap(l=>l.split(/(\[\s*(?:이모티콘|사진)\s*[:：][^\]]*\])/).map(x=>x.trim()).filter(Boolean));
 }
+let ctl=null,delivering=false,timerOn=false;
 async function reply(){
-  clearTimeout(timer);
+  clearTimeout(timer);timerOn=false;
   const r=cur();if(!r)return;
-  if(busy){pend=true;return}
-  const l=r.msgs[r.msgs.length-1];if(!l||l.r!=='u')return;
-  busy=true;errHtml='';const rid=r.id;
-  r.readAt=Date.now();save();
-  await sleep(500+Math.random()*600);
-  typingFor=rid;if(curId===rid)render();
+  if(busy){if(!delivering&&ctl)ctl.abort();return}
+  const lastU=[...r.msgs].reverse().find(m=>m.r==='u');if(!lastU||lastU.ts<=(r.ansTs||0))return;
+  busy=true;errHtml='';const rid=r.id,snap=lastU.ts,c=ctl=new AbortController();delivering=false;
+  r.readAt=Date.now();save();if(curId===rid)render();
+  const done=()=>{typingFor=null;busy=false;ctl=null;delivering=false;if(curId===rid)render()};
   try{
-    const parts=split(await callAI(r),r.name);
+    await sleep(500+Math.random()*600);if(c.signal.aborted)throw new DOMException('','AbortError');
+    typingFor=rid;if(curId===rid)render();
+    const parts=split(await callAI(r,c.signal),r.name);
     if(!parts.length)throw new Error('빈 답장이 왔어요');
+    delivering=true;r.ansTs=snap;
     for(let i=0;i<parts.length;i++){
       if(i>0){typingFor=rid;if(curId===rid)render();await sleep(Math.min(1800,450+parts[i].length*45))}
       const nm={r:'a',t:parts[i],ts:Date.now()};r.msgs.push(nm);r.up=Date.now();save();
       if(PR.test(nm.t)&&S.set.nai&&S.set.nai.token&&S.set.nai.auto)makePic(r,nm);
       typingFor=null;if(curId===rid)render();
     }
-  }catch(e){typingFor=null;const m=e.message==='Failed to fetch'||e.name==='TypeError'?'연결에 실패했어요. 인터넷, API 주소, 키를 확인해 주세요':e.message;if(curId===rid)showErr(m);else toast(m)}
-  typingFor=null;busy=false;if(curId===rid)render();
-  if(pend){pend=false;const z=r.msgs[r.msgs.length-1];if(z&&z.r==='u')schedule()}
+  }catch(e){
+    if(e.name==='AbortError'){done();return reply()}
+    typingFor=null;const m=e.message==='Failed to fetch'||e.name==='TypeError'?'연결에 실패했어요. 인터넷, API 주소, 키를 확인해 주세요':e.message;if(curId===rid)showErr(m);else toast(m);
+  }
+  done();
+  if(r.msgs.some(m=>m.r==='u'&&m.ts>snap)&&curId===rid)schedule();
 }
 
 /* photos (NAI) */
@@ -819,7 +825,7 @@ function msgAct(i){
       if(a==='edit')editMsg(i);
       if(a==='pic'){closeSheet();delete m.tags;makePic(r,m)}
       if(a==='del'){if(m.img)idb.idel(m.img).catch(()=>{});r.msgs.splice(i,1);save();closeSheet();render()}
-      if(a==='regen'){while(r.msgs.length&&r.msgs[r.msgs.length-1].r==='a')r.msgs.pop();save();closeSheet();render();reply()}
+      if(a==='regen'){while(r.msgs.length&&r.msgs[r.msgs.length-1].r==='a')r.msgs.pop();r.ansTs=0;save();closeSheet();render();reply()}
     }});
 }
 function editMsg(i){
@@ -835,7 +841,7 @@ $('#bMenu').onclick=()=>{
     s.querySelector('.acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
       if(a==='album'){closeSheet();openAlbum()}
       if(a==='edit')roomSheet(r);
-      if(a==='now'){closeSheet();const l=r.msgs[r.msgs.length-1];if(l&&l.r==='u')reply();else toast('내가 보낸 메시지 뒤에만 답장을 받을 수 있어요')}
+      if(a==='now'){closeSheet();const l=r.msgs[r.msgs.length-1];if(l&&l.r==='u'){r.ansTs=0;reply()}else toast('내가 보낸 메시지 뒤에만 답장을 받을 수 있어요')}
       if(a==='clear'&&confirm('대화 내용을 모두 지울까요?')){r.msgs=[];r.readAt=0;greet(r);save();closeSheet();render()}
       if(a==='leave'&&confirm(`'${r.name}' 채팅방을 나갈까요? 대화가 모두 삭제돼요.`)){S.rooms=S.rooms.filter(x=>x!==r);save();closeSheet();history.state&&history.state.room?history.back():closeRoom()}
     }});
