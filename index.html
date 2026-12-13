@@ -228,8 +228,8 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .row.a.first .bub::before{left:-6px;clip-path:polygon(0 0,100% 0,100% 100%)}
 .row.u.first .bub::before{right:-6px;clip-path:polygon(0 0,100% 0,0 100%)}
 .bub.hl{filter:brightness(.9)}
-.tr{font-size:12.5px;color:#5c6670;line-height:1.4;margin:3px 2px 0;max-width:74%;white-space:pre-wrap;word-break:break-word}
-.row.u .tr{text-align:right;align-self:flex-end}
+.bub .tri{display:block;font-size:12.5px;color:#7c8792;line-height:1.4;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.row.u .bub .tri{color:#8a7a2a}
 .bub.trbtn{cursor:pointer}
 .bub .trtag{display:inline-block;margin-left:5px;font-size:11px;opacity:.5;vertical-align:1px}
 .meta{display:flex;flex-direction:column;font-size:10.5px;color:#4f5a66;white-space:nowrap;line-height:1.25;flex:none}
@@ -324,7 +324,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-41';
+const KEY='aitalk.v1',VER='2026.12.14-42';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -390,8 +390,9 @@ function bubble(m,i){
     if(m.gen==='wait')return `<div class="bub ph wait" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 받는 중…</span></div>`;
     if(m.gen==='fail')return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 생성 실패: ${esc((m.err||'').slice(0,80))}</span><button class="rg" data-rg="${i}">다시 생성</button></div>`;
     return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span>${!m.up&&S.set.nai&&S.set.nai.token?`<button class="rg" data-rg="${i}">사진 만들기</button>`:''}</div>`;}
-  const mode=S.rooms.find(x=>x.id===curId);
-  if(m.tr&&mode&&(mode.trMode||'always')==='tap')return `<div class="bub trbtn" data-i="${i}" data-tr="${i}">${esc(m.showtr?m.t+'\n':m.t)}${m.showtr?`<span class="tr" style="display:block;margin-top:3px">${esc(m.tr)}</span>`:'<span class="trtag">번역</span>'}</div>`;
+  const mode=S.rooms.find(x=>x.id===curId),tm=mode&&(mode.trMode||'always');
+  if(m.tr&&tm==='tap')return `<div class="bub trbtn" data-i="${i}" data-tr="${i}">${esc(m.t)}${m.showtr?`<span class="tri">${esc(m.tr)}</span>`:'<span class="trtag">번역</span>'}</div>`;
+  if(m.tr&&tm==='always')return `<div class="bub" data-i="${i}">${esc(m.t)}<span class="tri">${esc(m.tr)}</span></div>`;
   return `<div class="bub" data-i="${i}">${esc(m.t)}</div>`;
 }
 
@@ -689,9 +690,7 @@ function render(){
     const first=newDay||!p||k(p)!==k(m),last=!n||k(n)!==k(m);
     const unread=m.r==='u'&&m.ts>(r.readAt||0);
     const meta=`<span class="meta">${unread?'<i class="rd">1</i>':''}${last?`<time>${fmtTime(d)}</time>`:''}</span>`;
-    const trMode=m.tr?(r.trMode||'always'):'';
-    const trLine=(m.tr&&trMode==='always')?`<div class="tr">${esc(m.tr)}</div>`:'';
-    const bub=`<div class="line">${bubble(m,i)}${meta}</div>${trLine}`;
+    const bub=`<div class="line">${bubble(m,i)}${meta}</div>`;
     h+=m.r==='a'?`<div class="row a${first?' first':''}"><div class="pf">${first?`<img src="${av(r)}" alt="">`:''}</div><div class="col">${first?`<div class="nm">${esc(r.name)}</div>`:''}${bub}</div></div>`
                :`<div class="row u${first?' first':''}"><div class="col">${bub}</div></div>`;
   });
