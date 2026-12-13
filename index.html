@@ -298,7 +298,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-20';
+const KEY='aitalk.v1',VER='2026.12.14-21';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -378,6 +378,7 @@ const cur=()=>S.rooms.find(r=>r.id===curId);
 let THP='';
 const PER=r=>r&&r.pid?(S.personas||[]).find(x=>x.id===r.pid):null;
 const meName=r=>{const p=PER(r);return ((p&&p.name)||(r&&r.me)||S.set.me||'나').trim()};
+const spice=r=>r&&r.spice!=null?+r.spice:(S.set.nai&&S.set.nai.adult?2:0);
 const meDesc=r=>{const p=PER(r);return p?p.desc||'':(r&&r.persona)||''};
 const av=r=>r&&r.img?r.img:(THP||DEF_AV);
 const p2=n=>String(n).padStart(2,'0');
@@ -709,6 +710,11 @@ function sysPrompt(r){
   if(r.prompt)s+=`\n\n[${r.name} 설정]\n`+r.prompt.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   const pd_=meDesc(r);if(pd_)s+=`\n\n[${me} 설정]\n`+pd_.replaceAll('{{char}}',r.name).replaceAll('{{user}}',me);
   s+=`\n\n[이모티콘·사진]\n- 감정 표현이 필요할 때 가끔(자주 말고) 한 줄 전체를 [이모티콘: 이름] 형식으로 보낼 수 있다. 쓸 수 있는 이름: ${ANI.flatMap(a=>EMO.map(e=>a+' '+e)).join(', ')}\n- 상황을 보여줄 때 가끔 한 줄 전체를 [사진: 장면 설명] 형식으로 보낼 수 있다. 셀카면 '셀카'라고 쓰고 표정·자세·장소를 구체적으로 적는다. 상대가 사진을 달라고 하면 상황에 맞게 보낸다.\n- 상대가 보낸 [이모티콘: …], [사진: …]도 같은 의미로 이해한다. 상대가 실제 사진을 보내면 사진 속 내용을 보고 자연스럽게 반응한다.`;
+  const sp=spice(r);if(sp>=1)s+=`\n\n[수위]
+- ${me}와 ${r.name}는 모두 성인(18세 이상)이며, 서로 합의한 관계다.
+- 이 대화의 수위 단계는 ${sp}이다. (1: 은근한 플러팅까지 / 2: 수위 있는 대화와 사진 가능 / 3: 제한 없음)
+- 수위를 어떻게 표현할지는 ${r.name}의 성격이 정한다. 수줍은 성격이면 당황하고 튕기면서도 결국 응하고, 대담한 성격이면 직설적으로 응한다.
+${sp>=2?`- 수위 있는 사진을 요청받으면 성격대로 반응하되 거절만 반복하지 않는다. 사진은 [사진: 상황]으로 짧게 보낸다.\n`:''}- 평범한 일상 대화도 똑같이 중요하다. 수위 쪽으로만 흘러가지 않게 한다.`;
   const dd=dInfo(r);if(dd)s+=dd.past?`\n\n[기념일] ${r.dday.label||'기준일'}: 오늘이 ${dd.n}일째다 (시작일 ${ymd(dd.st)}).`:`\n\n[기념일] ${r.dday.label||'기준일'}까지 ${dd.n}일 남았다 (${ymd(dd.st)}).`;
   {const t0=today0(),up=(r.events||[]).map(e=>({e,n:nextOcc(e,t0)})).map(x=>({...x,g:Math.round((x.n-t0)/864e5)})).filter(x=>x.g>=0&&x.g<=7);
    if(dd&&dd.past&&(dd.n%100===0))up.unshift({e:{name:`${r.dday.label||'기준일'} ${dd.n}일`},n:t0,g:0});
@@ -728,8 +734,9 @@ const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res
 async function callAI(r,signal){
   const map={},ups=r.msgs.slice(-20).filter(m=>m.up&&m.img).slice(-2);
   for(const m of ups){try{const b=await idb.iget(m.img);if(b)map[m.img]=await b64(b)}catch(_){}}
-  try{return await llm(sysPrompt(r),buildMsgs(r,map),{signal})}
-  catch(e){if(Object.keys(map).length&&e.name!=='AbortError'&&/^오류 4\d\d/.test(e.message))return llm(sysPrompt(r),buildMsgs(r),{signal});throw e}
+  const loose=spice(r)>=1;
+  try{return await llm(sysPrompt(r),buildMsgs(r,map),{signal,loose})}
+  catch(e){if(Object.keys(map).length&&e.name!=='AbortError'&&/^오류 4\d\d/.test(e.message))return llm(sysPrompt(r),buildMsgs(r),{signal,loose});throw e}
 }
 async function llm(sys,msgs,o={}){
   const st=S.set,p=o.prov||st.prov,key=(st.keys[p]||'').trim(),model=(o.model||st.models[p]||PROV[p].model||'').trim();
@@ -741,7 +748,7 @@ async function llm(sys,msgs,o={}){
     return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
   }
   if(p==='gemini'){
-    const j=await jget(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{signal:o.signal,method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[...(m.imgs||[]).map(u=>({inlineData:{mimeType:u.slice(5,u.indexOf(';')),data:u.split(',')[1]}})),{text:m.content}]})),generationConfig:{temperature:temp,maxOutputTokens:max+8192}})}));
+    const j=await jget(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{signal:o.signal,method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[...(m.imgs||[]).map(u=>({inlineData:{mimeType:u.slice(5,u.indexOf(';')),data:u.split(',')[1]}})),{text:m.content}]})),generationConfig:{temperature:temp,maxOutputTokens:max+8192},...(o.loose?{safetySettings:['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_NONE'}))}:{})})}));
     const c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts?c.content.parts.filter(x=>!x.thought).map(x=>x.text||'').join(''):'';
     if(!t)throw new Error('빈 답장이 왔어요'+(c&&c.finishReason?` (${c.finishReason})`:j.promptFeedback?' (필터 차단)':''));
     return t;
@@ -796,7 +803,7 @@ function picURL(k){if(PIC[k])return PIC[k];PIC[k]='';idb.iget(k).then(b=>{if(b){
 function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('태그 생성 결과를 읽지 못했어요');return JSON.parse(t.slice(a,b+1))}
 const tagClean=s=>String(s||'').replace(/```[a-z]*|```/g,'').split(/[\n,]+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean);
 async function photoPlan(r,desc,fromUser){
-  const n=S.set.nai,adult=!!n.adult,me=meName(r),pp=PER(r),wd=(r.wardrobe||[]).filter(w=>w.n&&w.t);
+  const n=S.set.nai,adult=spice(r)>=2,me=meName(r),pp=PER(r),wd=(r.wardrobe||[]).filter(w=>w.n&&w.t);
   const snd=fromUser?me:r.name,rcv=fromUser?r.name:me;
   const ctx=r.msgs.slice(-12).map(m=>(m.r==='u'?me:r.name)+': '+m.t).join('\n');
   const sys=`You plan one NovelAI Diffusion image for a photo that ${snd} sends to ${rcv} in a 1:1 messenger chat. Output tags in Danbooru style.
@@ -814,8 +821,10 @@ Rules:
 - outfit: pick the wardrobe item that fits the situation. If clothing is described in the chat or none fits, leave outfit empty and write outfitTags from context. If clothes are not visible, leave both empty. Do not invent unseen details.
 - If any visible person might be under 18, set skip true.
 ${adult?`- Adult content is ALLOWED. If the description or latest chat depicts an intimate or sexual moment between adults, set nsfw true and describe the state of undress, exposed body parts, poses, physical contact and acts with explicit Danbooru tags, matching the explicitness of the text and never escalating beyond it. Removed or partly removed clothing goes in outfitTags. Do not put nsfw or nude in negative.`:`- Keep it non-explicit. nsfw must be false; if the scene is sexual, depict a suggestive but clothed version.`}
-- No text, UI, watermark, speech bubbles or captions.`;
-  const t=await llm(sys,[{role:'user',content:`[Recent chat]\n${ctx}\n\n[Photo description]\n${desc}\n\nJSON:`}],{temp:.4,max:1200,prov:n.tagProv||undefined,model:n.tagProv?n.tagModel:undefined});
+- Preserve the description's subject, action, setting, mood and clothing. Use each person's personality only to shape expression, pose and presentation; never invent a new event or sexualize an ordinary moment (meals, work, commuting, casual selfies stay ordinary).
+- Use only the visual details needed for this scene.
+- No text, UI, watermark, speech bubbles or captions.${n.extra?`\n\nAdditional instructions from the user:\n${n.extra}`:''}`;
+  const t=await llm(sys,[{role:'user',content:`[Recent chat]\n${ctx}\n\n[Photo description]\n${desc}\n\nJSON:`}],{temp:.4,max:1200,prov:n.tagProv||undefined,model:n.tagProv?n.tagModel:undefined,loose:adult});
   return parseJSON(t);
 }
 async function makePic(r,m){
@@ -825,7 +834,7 @@ async function makePic(r,m){
   try{
     const pl=m.plan||await photoPlan(r,desc,m.r==='u');m.plan=pl;
     if(pl.skip)throw new Error('생성하지 않았어요'+(pl.reason?`: ${pl.reason}`:''));
-    const scene=tagClean(pl.scene),none=scene.some(x=>/^no humans$/i.test(x)),nsfw=!!(n.adult&&pl.nsfw),me=meName(r),pp=PER(r);
+    const scene=tagClean(pl.scene),none=scene.some(x=>/^no humans$/i.test(x)),nsfw=!!(spice(r)>=2&&pl.nsfw),me=meName(r),pp=PER(r);
     const ad=nsfw?'adult, ':'';
     const people=none?[]:(Array.isArray(pl.people)?pl.people:[]).slice(0,2);
     const chars=people.map(q=>{
@@ -947,6 +956,7 @@ function roomSheet(r){
   <label class="f"><span>이 방에서 쓸 내 이름</span><input id="rMe" value="${esc(r?r.me||'':'')}" placeholder="비우면 기본 이름(${esc(S.set.me)}) 사용"></label>
   <label class="f"><span>내 설정</span><textarea id="rPer" placeholder="캐릭터가 알고 있는 나에 대한 정보" style="min-height:80px">${esc(r?r.persona||'':'')}</textarea></label>
   </div>
+  <label class="f"><span>수위 단계</span><select id="rSp">${[['0','0 · 일상만'],['1','1 · 은근한 플러팅까지'],['2','2 · 수위 있는 대화와 사진 가능'],['3','3 · 제한 없음']].map(([v,t])=>`<option value="${v}"${String(r?spice(r):0)===v?' selected':''}>${t}</option>`).join('')}</select><small>1 이상이면 "모두 성인" 전제와 수위 지침이 들어가고, 캐릭터 성격대로 표현해요. 2 이상이면 사진도 대화 수위에 맞춰 만들어요.</small></label>
   <label class="f"><span>NAI 캐릭터 프롬프트</span><textarea id="rNai" style="min-height:80px" spellcheck="false" autocapitalize="off" placeholder="1girl, black hair, short hair, purple eyes, …">${esc(r?r.naiChar||'':'')}</textarea><small>얼굴·머리·눈·체형처럼 안 바뀌는 외형만 넣어 주세요. 옷은 아래 옷장에 넣어요.</small></label>
   <div class="f"><span>옷장 (NAI 의상)</span><small style="margin-top:0">첫 번째가 기본 의상이에요. 사진을 만들 때 AI가 상황에 맞는 옷을 골라요. 대화에 옷 얘기가 나오면 그걸 우선해요.</small></div>
   <div id="wList"></div><button class="sub" id="wAdd" style="margin-top:6px">+ 의상 추가</button>
@@ -969,7 +979,7 @@ function roomSheet(r){
     s.querySelector('#rOk').onclick=()=>{
       const name=s.querySelector('#rName').value.trim();if(!name)return toast('캐릭터 이름을 넣어 주세요');
       const o=r||{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),msgs:[],up:Date.now(),readAt:0};
-      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),pid:s.querySelector('#rPid').value,me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),wardrobe:wd.map(w=>({n:w.n.trim(),t:w.t.trim()})).filter(w=>w.n&&w.t),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
+      Object.assign(o,{name,img,prompt:s.querySelector('#rPrompt').value.trim(),pid:s.querySelector('#rPid').value,me:s.querySelector('#rMe').value.trim(),persona:s.querySelector('#rPer').value.trim(),naiChar:s.querySelector('#rNai').value.trim(),spice:+s.querySelector('#rSp').value,wardrobe:wd.map(w=>({n:w.n.trim(),t:w.t.trim()})).filter(w=>w.n&&w.t),dday:s.querySelector('#rDd').value?{label:s.querySelector('#rDl').value.trim(),date:s.querySelector('#rDd').value}:null});
       if(o.pid)S.set.lastPid=o.pid;
       if(isNew){o.greet=s.querySelector('#rGreet').value.trim();greet(o);S.rooms.push(o)}
       save();closeSheet();renderList();
@@ -1028,13 +1038,13 @@ function setSheet(pg){
 </div><div class="sp" data-p="nai"><h3><button class="bk" aria-label="뒤로">‹</button><span>NAI 이미지</span><button class="x">닫기</button></h3>
   <p class="tip" style="margin-top:0">마리나라에 넣어둔 값을 그대로 옮겨 적으면 돼요.</p>
   <label class="chk"><input type="checkbox" id="nAuto">캐릭터가 보내는 사진을 자동으로 만들기</label>
-  <label class="chk"><input type="checkbox" id="nAdult">수위 높은 장면 허용 (성인 캐릭터만)</label>
-  <p class="tip" style="margin-top:4px">켜면 대화가 성인 간의 친밀한 장면일 때 사진에도 반영돼요. 꺼 두면 항상 노출 없는 사진으로 만들어요.</p>
+  <p class="tip" style="margin-top:6px">수위는 이제 채팅방마다 따로 정해요: 채팅방 ≡ → 채팅방 · 캐릭터 설정 → 수위 단계</p>
   <div class="two" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
     <label class="f"><span>태그 만드는 AI</span><select id="nTP"><option value="">채팅과 같은 AI</option>${Object.entries(PROV).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></label>
     <label class="f"><span>그 AI의 모델</span><input id="nTM" spellcheck="false" autocapitalize="off" placeholder="비우면 기본"></label>
   </div>
   <p class="tip" style="margin-top:4px">채팅 AI가 수위 있는 태그를 거부할 때 다른 AI로 바꿔 보세요. 그 AI의 키는 AI 연결에서 미리 넣어 둬야 해요.</p>
+  <label class="f"><span>사진 지침 추가 (선택)</span><textarea id="nExtra" style="min-height:90px" spellcheck="false" placeholder="마리나라에서 쓰던 이미지 지침이나 태그 예시를 붙여넣어도 돼요"></textarea><small>사진 태그를 만들 때 AI한테 같이 전달돼요.</small></label>
   <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 계정 설정 → Get Persistent API Token</small></label>
   <label class="f"><span>모델</span><input id="nModel" spellcheck="false" autocapitalize="off"></label>
   <label class="f"><span>프롬프트 접두사 (공통 태그)</span><textarea id="nPre" style="min-height:80px" spellcheck="false" autocapitalize="off"></textarea></label>
@@ -1077,7 +1087,7 @@ function setSheet(pg){
     fill();
     q('#sProv').onchange=e=>{keep();prov=e.target.value;fill()};
     const NF={nTok:'token',nModel:'model',nPre:'prefix',nNeg:'neg',nSteps:'steps',nScale:'scale',nRes:'rescale',nUc:'uc',nSeed:'seed',nSize:'size',nSamp:'sampler',nSch:'sched',nTest:'test'};
-    for(const[id,k]of Object.entries(NF))q('#'+id).value=st.nai[k]??'';q('#nAuto').checked=st.nai.auto!==false;q('#nAdult').checked=!!st.nai.adult;q('#nTP').value=st.nai.tagProv||'';q('#nTM').value=st.nai.tagModel||'';
+    for(const[id,k]of Object.entries(NF))q('#'+id).value=st.nai[k]??'';q('#nAuto').checked=st.nai.auto!==false;q('#nExtra').value=st.nai.extra||'';q('#nTP').value=st.nai.tagProv||'';q('#nTM').value=st.nai.tagModel||'';
     const naiVals=()=>{const o={};for(const[id,k]of Object.entries(NF))o[k]=q('#'+id).value.trim();return o};
     q('#nGo').onclick=async()=>{const out=q('#nOut'),b=q('#nGo');if(b.disabled)return;b.disabled=true;out.className='nres';out.textContent='생성 중… (10~30초 걸릴 수 있어요)';const t0=Date.now();
       try{const url=URL.createObjectURL(await naiGen(naiVals(),q('#nTest').value));out.innerHTML=`성공! ${((Date.now()-t0)/1000).toFixed(1)}초 걸렸어요.<img src="${url}" alt="">`}
@@ -1096,7 +1106,7 @@ function setSheet(pg){
     q('#sFont').onchange=()=>{st.font=q('#sFont').value;save();applyFont()};
     q('#sFz').onchange=()=>{st.fz=+q('#sFz').value;save();applyFont();if(curId)render()};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
-    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,adult:q('#nAdult').checked,tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
+    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,extra:q('#nExtra').value.trim(),tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE});save();closeSheet();toast('저장했어요')};
     s.querySelectorAll('.sOk').forEach(b=>b.onclick=doSave);
     q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
     q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=fix(JSON.parse(fr.result));if(!confirm(`채팅방 ${d.rooms.length}개를 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;d.set.keys=S.set.keys;S=d;save();closeSheet();renderList();toast('불러왔어요')}catch(_){toast('백업 파일이 올바르지 않아요')}};fr.readAsText(f)};
