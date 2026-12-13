@@ -1041,7 +1041,7 @@ function setSheet(pg){
   <div class="tgrid" id="tGrid"></div>
   <input type="file" id="tFile" hidden>
 </div><div class="sp" data-p="nai"><h3><button class="bk" aria-label="뒤로">‹</button><span>NAI 이미지</span><button class="x">닫기</button></h3>
-  <p class="tip" style="margin-top:0">마리나라에 넣어둔 값을 그대로 옮겨 적으면 돼요.</p>
+  <p class="tip" style="margin-top:0">NovelAI로 캐릭터가 보내는 사진을 만들어요. 토큰과 프롬프트를 넣어 주세요.</p>
   <label class="chk"><input type="checkbox" id="nAuto">캐릭터가 보내는 사진을 자동으로 만들기</label>
   <p class="tip" style="margin-top:6px">수위는 이제 채팅방마다 따로 정해요: 채팅방 ≡ → 채팅방 · 캐릭터 설정 → 수위 단계</p>
   <div class="two" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
@@ -1049,7 +1049,7 @@ function setSheet(pg){
     <label class="f"><span>그 AI의 모델</span><input id="nTM" spellcheck="false" autocapitalize="off" placeholder="비우면 기본"></label>
   </div>
   <p class="tip" style="margin-top:4px">채팅 AI가 수위 있는 태그를 거부할 때 다른 AI로 바꿔 보세요. 그 AI의 키는 AI 연결에서 미리 넣어 둬야 해요.</p>
-  <label class="f"><span>사진 지침 추가 (선택)</span><textarea id="nExtra" style="min-height:90px" spellcheck="false" placeholder="마리나라에서 쓰던 이미지 지침이나 태그 예시를 붙여넣어도 돼요"></textarea><small>사진 태그를 만들 때 AI한테 같이 전달돼요.</small></label>
+  <label class="f"><span>사진 지침 추가 (선택)</span><textarea id="nExtra" style="min-height:90px" spellcheck="false" placeholder="이미지 생성에 더하고 싶은 지침이나 태그 예시를 적어도 돼요"></textarea><small>사진 태그를 만들 때 AI한테 같이 전달돼요.</small></label>
   <label class="f"><span>NAI 토큰</span><input id="nTok" type="password" autocomplete="off" spellcheck="false" placeholder="pst-…"><small>NovelAI 계정 설정 → Get Persistent API Token</small></label>
   <label class="f"><span>모델</span><input id="nModel" spellcheck="false" autocapitalize="off"></label>
   <label class="f"><span>프롬프트 접두사 (공통 태그)</span><textarea id="nPre" style="min-height:80px" spellcheck="false" autocapitalize="off"></textarea></label>
