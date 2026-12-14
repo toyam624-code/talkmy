@@ -311,6 +311,8 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .prev{background:#f4f4f4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#555;margin-top:8px;max-height:84px;overflow:hidden;white-space:pre-wrap}
 .hr{height:1px;background:var(--line);margin:22px 0 4px}
 .tip{font-size:12.5px;color:var(--sub);line-height:1.6;margin-top:12px}
+.warn{margin-top:10px;background:#fff6e5;border:1px solid #f3d38a;border-radius:10px;padding:11px 13px;font-size:12.8px;line-height:1.6;color:#7a5a12}
+.warn b{color:#b5700a;font-weight:700}
 #drw{position:absolute;inset:0;z-index:12;pointer-events:none}
 #drw.on{pointer-events:auto}
 #drw .dwbg{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .25s}
@@ -347,7 +349,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-47';
+const KEY='aitalk.v1',VER='2026.12.14-48';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -1052,7 +1054,7 @@ function roomSheet(r){
     <label class="f"><span>기준 날짜</span><input id="rDd" type="date" value="${esc(r&&r.dday?r.dday.date:'')}"></label>
   </div>
   <p class="tip">날짜를 넣으면 채팅방 위에 디데이가 떠요. 지난 날짜는 1일부터 세고, 앞으로 올 날짜는 D-로 보여요. 비우면 꺼져요.</p>${SAVE}`;
-  const nsfw=`<label class="f"><span>NSFW 단계</span><select id="rSp">${[['0','0 · 일상만'],['1','1 · 은근한 플러팅까지'],['2','2 · 수위 있는 대화와 사진 가능'],['3','3 · 제한 없음']].map(([v,t])=>`<option value="${v}"${String(r?spice(r):0)===v?' selected':''}>${t}</option>`).join('')}</select><small>대화와 사진의 수위를 정해요. 1 이상이면 둘 다 성인이라는 전제가, 2 이상이면 사진도 분위기에 맞게 만들어져요. 표현은 캐릭터 성격을 따라요. 다만 쓰는 AI와 안전 필터에 따라 수위가 제대로 안 먹힐 수 있어요. 자꾸 피하거나 답장이 비면, ⚙ 설정 → 대화의 수위 지침을 채우거나 AI 연결에서 다른 AI로 바꿔 보세요.</small></label>${SAVE}`;
+  const nsfw=`<label class="f"><span>NSFW 단계</span><select id="rSp">${[['0','0 · 일상만'],['1','1 · 은근한 플러팅까지'],['2','2 · 수위 있는 대화와 사진 가능'],['3','3 · 제한 없음']].map(([v,t])=>`<option value="${v}"${String(r?spice(r):0)===v?' selected':''}>${t}</option>`).join('')}</select><small>대화와 사진의 수위를 정해요. 1 이상이면 둘 다 성인이라는 전제가, 2 이상이면 사진도 분위기에 맞게 만들어져요. 표현은 캐릭터 성격을 따라요.</small><div class="warn">⚠ 쓰는 AI와 안전 필터에 따라 수위가 제대로 <b>안 먹힐 수 있어요.</b><br>자꾸 피하거나 답장이 비면 → ⚙ 설정 → 대화의 <b>수위 지침</b>을 채우거나, <b>AI 연결에서 다른 AI</b>로 바꿔 보세요.</div></label>${SAVE}`;
   const trans=`<label class="chk"><input type="checkbox" id="rTrans"${r&&r.trans?' checked':''}>언어 병기 (외국어 캐릭터)</label>
   <div id="rTransW" style="${r&&r.trans?'':'display:none'}">
     <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
