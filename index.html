@@ -246,12 +246,19 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.02em}
 #chat.ios .top{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid #e9e9ec;min-height:64px;align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 4px)}
 .cav{display:none}
-#chat.ios .cav{display:block;width:34px;height:34px;border-radius:50%;object-fit:cover;background:#c7d2dd;margin:0 auto 2px}
-#chat.ios .ct{order:2;justify-content:flex-start}
-#chat.ios h2{font-size:12.5px;font-weight:600;color:#111}
+#chat.ios .cav{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#c7d2dd;margin:0 auto 2px}
+#chat.ios .ct{order:2;align-items:center;cursor:pointer}
+.nmline{display:inline-flex;align-items:center;gap:2px}
+.cgt{display:none}
+#chat.ios .cgt{display:inline;color:#8e8e93;font-size:13px;font-weight:600}
+#chat.ios h2{font-size:12px;font-weight:600;color:#111}
 #chat.ios #cDday{display:none}
 #chat.ios #bBack{order:1}
+#chat.ios #bBack svg{stroke:#007aff;stroke-width:2.4}
 #chat.ios #bMenu{display:none}
+.iosonly{display:none}
+#chat.ios #cVid{order:3;display:grid;color:#007aff}
+#chat.ios #cVid svg{fill:none;stroke:#007aff}
 #chat.ios #log{padding:4px 12px 14px}
 #chat.ios .row{margin-top:1px}
 #chat.ios .row.first{margin-top:9px}
@@ -267,13 +274,21 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios .row.u.last .bub::after{display:block;right:-21px;width:21px;height:20px;background:#fff;border-bottom-left-radius:11px;z-index:1}
 #chat.ios .meta{display:none}
 #chat.ios .day span{background:none;color:#8e8e93;font-size:11.5px;font-weight:600}
-#chat.ios .bar{align-items:center;gap:8px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e9e9ec}
+#chat.ios .bar{align-items:center;gap:8px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e9e9ec}
 #chat.ios .eb{display:none}
-#chat.ios #bPic{display:grid;width:34px;height:34px;color:#8e8e93;border:1px solid #d9d9de;border-radius:50%}
-#chat.ios #bPic svg{width:20px;height:20px}
+#chat.ios #bPlus{display:grid;width:34px;height:34px;color:#8e8e93}
+#chat.ios #bPlus svg{width:30px;height:30px;stroke:#8e8e93}
 #chat.ios .bar textarea{background:#fff;border:1px solid #d9d9de;border-radius:19px;padding:8px 15px}
-#chat.ios .send{width:34px;height:34px}
-#chat.ios .send.on{background:#1587ff;color:#fff}
+.iosup{display:none}
+#chat.ios #bSend .kakicon{display:none}
+#chat.ios #bSend{background:none;width:30px;height:30px}
+#chat.ios #bSend.on{background:none}
+#chat.ios #bSend.on .iosup{display:block;background:#1587ff;border-radius:50%;padding:5px;width:30px;height:30px}
+#chat.ios #bSend:not(.on){display:none}
+#chat.ios #bMic{display:grid;width:30px;height:30px;background:none}
+#chat.ios.typing #bMic{display:none}
+#chat.ios:not(.typing) #bSend{display:none}
+#chat.ios.typing #bSend{display:grid}
 #chat.ios .row.u .bub .tri{color:#dceaffcc}
 #chat.ios .bub .tri{color:#6b7076}
 .meta{display:flex;flex-direction:column;font-size:10.5px;color:#4f5a66;white-space:nowrap;line-height:1.25;flex:none}
@@ -313,15 +328,18 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <section class="scr off" id="chat">
   <header class="top">
     <button class="ib" id="bBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="ct"><img id="cAv" class="cav" alt=""><h2 id="cName"></h2><button class="dd" id="cDday" hidden></button></div>
+    <div class="ct"><img id="cAv" class="cav" alt=""><span class="nmline"><h2 id="cName"></h2><span class="cgt">›</span></span><button class="dd" id="cDday" hidden></button></div>
     <button class="ib" id="bMenu" aria-label="채팅방 메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="ib iosonly" id="cVid" aria-label="통화"><svg viewBox="0 0 24 24" style="stroke-width:1.6"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10l5-3v10l-5-3z"/></svg></button>
   </header>
   <div id="log"></div>
   <div class="bar">
+    <button class="eb iosonly" id="bPlus" aria-label="추가"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" style="stroke-width:1.6"/><path d="M12 8v8M8 12h8"/></svg></button>
     <button class="eb" id="bPic" aria-label="사진 보내기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l4.5-4.5 3 3L15 13l4 4"/></svg></button>
     <button class="eb" id="bEmo" aria-label="이모티콘"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button>
     <textarea id="inp" rows="1" placeholder="메시지 입력"></textarea>
-    <button class="send" id="bSend" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg></button>
+    <button class="send" id="bSend" aria-label="전송"><svg class="kakicon" viewBox="0 0 24 24"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg><svg class="iosup" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:2.2"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
+    <button class="send iosmic iosonly" id="bMic" aria-label="음성" tabindex="-1"><svg viewBox="0 0 24 24" style="fill:none;stroke:#8e8e93;stroke-width:1.8"><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zM12 18v4"/></svg></button>
   </div>
   <div id="emo"><div class="etabs" id="eTabs"></div><div class="egrid" id="eGrid"></div></div>
 </section>
@@ -393,7 +411,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-58';
+const KEY='aitalk.v1',VER='2026.12.15-60';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -792,7 +810,7 @@ log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cu
 
 /* input */
 const coarse=matchMedia('(pointer:coarse)').matches;
-function grow(){inp.style.height='40px';inp.style.height=Math.min(inp.scrollHeight,130)+'px';$('#bSend').classList.toggle('on',!!inp.value.trim())}
+function grow(){inp.style.height='40px';inp.style.height=Math.min(inp.scrollHeight,130)+'px';const on=!!inp.value.trim();$('#bSend').classList.toggle('on',on);$('#chat').classList.toggle('typing',on)}
 inp.addEventListener('input',()=>{grow();if(timerOn)schedule()});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!coarse&&!e.isComposing){e.preventDefault();send()}});
 $('#bSend').addEventListener('mousedown',e=>e.preventDefault());
@@ -1094,6 +1112,9 @@ function editMsg(i){
 function closeDrw(){$('#drw').classList.remove('on')}
 $('#drw .dwbg').onclick=closeDrw;$('#drw .dwx').onclick=closeDrw;
 $('#cName').closest('.ct').addEventListener('click',()=>{if($('#chat').classList.contains('ios'))$('#bMenu').click()});
+$('#cVid').onclick=()=>$('#bMenu').click();
+$('#bPlus').addEventListener('mousedown',e=>e.preventDefault());
+$('#bPlus').onclick=()=>$('#bPic').click();
 $('#bMenu').onclick=()=>{
   const r=cur();if(!r)return;const d=dInfo(r);
   const IC={
