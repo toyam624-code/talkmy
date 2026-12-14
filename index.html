@@ -35,7 +35,15 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 
 <style>
 #list h1{flex:1;font-size:21px;font-weight:700;padding-left:10px}
-#rooms,#dds{flex:1;overflow-y:auto}
+#rooms,#dds,#frd{flex:1;overflow-y:auto}
+#frd{padding-bottom:env(safe-area-inset-bottom)}
+#frd .fh{font-size:13px;color:#8e8e93;padding:14px 18px 6px;font-weight:600}
+.fr{display:flex;align-items:center;gap:13px;padding:9px 18px;width:100%;text-align:left}
+.fr:active{background:#f4f4f4}
+.fr img{width:46px;height:46px;border-radius:38%;object-fit:cover;background:#c7d2dd;flex:none}
+.fr .t{flex:1;min-width:0}
+.fr b{font-weight:600;font-size:15.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr small{color:#8e8e93;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 [hidden]{display:none!important}
 .tabs{display:flex;border-top:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.94);padding-bottom:env(safe-area-inset-bottom);flex:none}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:11px;color:#a3a3a3}
@@ -135,8 +143,10 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
   </header>
   <div id="rooms"></div>
   <div id="dds" hidden></div>
+  <div id="frd" hidden></div>
   <nav class="tabs">
     <button data-tab="chat" class="on"><svg viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/></svg>채팅</button>
+    <button data-tab="frd"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>캐릭터</button>
     <button data-tab="dd"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-9-8.6C1.6 8.2 3.6 4.6 7 4.6c2 0 3.2 1.1 5 3 1.8-1.9 3-3 5-3 3.4 0 5.4 3.6 4 6.8C19 15.7 12 20 12 20z"/></svg>디데이</button>
   </nav>
 </section>
@@ -349,7 +359,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.14-50';
+const KEY='aitalk.v1',VER='2026.12.14-51';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -592,9 +602,22 @@ function nextOcc(e,t){const d=pd(e.date);if(!e.yearly)return d;let n=new Date(t.
 const dLab=g=>g===0?'<em class="today">오늘</em>':`<em>${g>0?'D-'+g:'D+'+(-g)}</em>`;
 const CAL='<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3zm-1 7v10h12V9z"/></svg>';
 let tab='chat';
-function setTab(t){tab=t;$('#rooms').hidden=t!=='chat';$('#dds').hidden=t!=='dd';$('#lTitle').textContent=t==='chat'?'채팅':'디데이';$('#bNew').hidden=t!=='chat';$('#bEv').hidden=t!=='dd';$('#list').classList.toggle('ddm',t==='dd');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='dd'){ddView=null;renderDD()}}
+function setTab(t){tab=t;$('#rooms').hidden=t!=='chat';$('#dds').hidden=t!=='dd';$('#frd').hidden=t!=='frd';$('#lTitle').textContent=t==='chat'?'채팅':t==='frd'?'캐릭터':'디데이';$('#bNew').hidden=t!=='chat'&&t!=='frd';$('#bEv').hidden=t!=='dd';$('#list').classList.toggle('ddm',t==='dd');if(t==='frd')renderFriends();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='dd'){ddView=null;renderDD()}}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)};
 let ddAll=false;
+function renderFriends(){
+  const box=$('#frd'),rs=[...S.rooms].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  if(!rs.length){box.innerHTML=`<div class="empty"><b>아직 캐릭터가 없어요</b>+ 를 눌러 캐릭터를 만들어 보세요.</div>`;return}
+  box.innerHTML=`<div class="fh">캐릭터 ${rs.length}</div>`+rs.map(r=>`<button class="fr" data-id="${r.id}"><img src="${av(r)}" alt=""><span class="t"><b>${esc(r.name)}</b>${r.prompt?`<small>${esc(r.prompt.split('\n').filter(Boolean)[0]||'')}</small>`:''}</span></button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('[data-id]');if(b)friendCard(S.rooms.find(x=>x.id===b.dataset.id))};
+}
+function friendCard(r){
+  if(!r)return;const d=dInfo(r);
+  sheet(`<div class="dwprof" style="padding-top:18px"><img src="${av(r)}" alt=""><b>${esc(r.name)}</b>${d?`<small>${esc(r.dday.label||(d.past?'함께한 지':'디데이'))} ${d.past?d.n+'일':'D-'+d.n}</small>`:''}${r.prompt?`<p>${esc(r.prompt.split('\n').filter(Boolean).slice(0,3).join('\n'))}</p>`:''}</div>
+  <div class="acts" style="padding-top:8px"><button data-a="chat">1:1 채팅</button><button data-a="edit">캐릭터 설정</button></div>`,s=>{
+    s.querySelector('.acts').onclick=e=>{const a=e.target.dataset.a;if(a==='chat'){closeSheet();setTab('chat');openRoom(r.id)}if(a==='edit'){roomSheet(r)}};
+  });
+}
 const ymd2=d=>`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} (${W[d.getDay()]})`;
 let ddView=null;
 const HEARTSVG='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.5.9-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>';
