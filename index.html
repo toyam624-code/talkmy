@@ -53,6 +53,44 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .tabs button.on svg{fill:currentColor}
 .tabs svg{transition:none}
 #list.ddm{background:#f2f2f7}
+#list .iosonly{display:none}
+#list.ios .iosonly{display:block}
+#list.ios .kakonly{display:none}
+#list.ios{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.02em}
+#list.ios .top{padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;gap:10px;min-height:0}
+#list.ios h1{order:2;flex:1;text-align:center;font-size:17px;font-weight:700;padding:0}
+#list.ios #bSet{order:1}
+#list.ios #bNew,#list.ios #bEv{order:3}
+#list.ios .top .ib{width:46px;height:46px;background:rgba(255,255,255,.8);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.05)}
+#list.ios .top .ib svg{stroke:#111;width:23px;height:23px}
+#list.ios #bNew svg,#list.ios #bEv svg{width:26px;height:26px;stroke-width:1.7}
+#list.ios .top::after{content:'';order:4;display:none}
+#list.ios #rooms,#list.ios #dds,#list.ios #frd{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+#list.ios .tabs{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 6px);border:0;border-radius:34px;padding:5px;background:rgba(255,255,255,.8);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.05);z-index:4}
+#list.ios .tabs button{border-radius:28px;padding:7px 0 6px;color:#111;font-size:11.5px;font-weight:500;gap:1px}
+#list.ios .tabs button.on{background:rgba(0,0,0,.065);color:#0a7cff;font-weight:600}
+#list.ios .tabs svg{width:26px;height:26px}
+.fsr{display:none}
+#list.ios .fsr{display:flex;align-items:center;gap:8px;margin:6px 16px 10px;height:46px;border-radius:23px;padding:0 16px;background:rgba(255,255,255,.8);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.05)}
+#list.ios .fsr svg{width:19px;height:19px;fill:none;stroke:#222;stroke-width:2.2;flex:none}
+#list.ios .fsr input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px}
+#list.ios .fsr input::placeholder{color:#a3a3a8}
+#list.ios #frd .fh{display:none}
+#list.ios .fme{display:flex;align-items:center;gap:15px;padding:12px 16px 14px;width:100%;text-align:left}
+#list.ios .fme b{display:block;font-size:17px;font-weight:700}
+#list.ios .fme small{display:block;font-size:15px;color:#8e8e93;margin-top:1px}
+.fme{display:none}
+#list.ios .fsec{font-size:15px;color:#333;font-weight:500;padding:18px 0 6px;margin:0 16px;border-bottom:1px solid #e3e3e8}
+#list.ios .fr{padding:0 0 0 16px;gap:15px;border-radius:0}
+#list.ios .fr .t{align-self:stretch;padding:0 30px 0 0;min-height:76px;border-bottom:1px solid #e3e3e8}
+#list.ios .fr:last-child .t,#list.ios .fr.endsec .t{border-bottom:0}
+#list.ios .fr b{font-weight:400;font-size:17px}
+#list.ios .fr img,#list.ios .fme img,.ini{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.ini{display:grid;place-items:center;background:linear-gradient(#a7b0c8,#858da9);color:#fff;font-weight:700;font-size:19px;letter-spacing:-.04em}
+#list.ios .fme img,#list.ios .fme .ini{width:54px;height:54px}
+#fidx{position:absolute;right:1px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:600;color:#0a7cff;line-height:1.3;padding:4px 3px;touch-action:none;user-select:none;-webkit-user-select:none}
+#fidx span{display:block;padding:0 2px}
+#list.ios .room .av{border-radius:50%}
 #list.ddm .tabs{background:rgba(242,242,247,.94)}
 #dds{padding:4px 16px 28px}
 .hero{position:relative;border-radius:28px;background:linear-gradient(160deg,#ecdcdb 0%,#dcc1c0 45%,#cfb3b2 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 20px;min-height:420px;overflow:hidden;text-shadow:0 1px 3px rgba(120,70,70,.12)}
@@ -138,13 +176,14 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <section class="scr" id="list">
   <header class="top">
     <h1 id="lTitle">채팅</h1>
-    <button class="ib" id="bNew" aria-label="새 채팅"><svg viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/><path d="M12 7.5v6M9 10.5h6"/></svg></button>
+    <button class="ib" id="bNew" aria-label="새 채팅"><svg class="iosonly" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg class="kakonly" viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/><path d="M12 7.5v6M9 10.5h6"/></svg></button>
     <button class="ib" id="bEv" aria-label="기념일 추가" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="ib" id="bSet" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div id="rooms"></div>
   <div id="dds" hidden></div>
   <div id="frd" hidden></div>
+  <div id="fidx" hidden></div>
   <nav class="tabs">
     <button data-tab="frd" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>캐릭터</button>
     <button data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/></svg>채팅</button>
@@ -447,7 +486,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-68';
+const KEY='aitalk.v1',VER='2026.12.15-69';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -608,7 +647,7 @@ ${sel}::before{content:''!important;display:block!important;position:absolute;in
 }
 function applyTheme(){
   const ios=S.set.chatStyle==='ios';
-  $('#chat').classList.toggle('ios',ios);grow();
+  $('#chat').classList.toggle('ios',ios);$('#list').classList.toggle('ios',ios);grow();try{if(tab==='frd')renderFriends()}catch(_){}
   const t=ios?null:THEMES.find(x=>x.id===S.set.theme),el=$('#thm');
   THP=t&&t.i.prof||'';
   inp.placeholder=ios?'문자 메시지':'메시지 입력';
@@ -696,15 +735,36 @@ function nextOcc(e,t){const d=pd(e.date);if(!e.yearly)return d;let n=new Date(t.
 const dLab=g=>g===0?'<em class="today">오늘</em>':`<em>${g>0?'D-'+g:'D+'+(-g)}</em>`;
 const CAL='<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3zm-1 7v10h12V9z"/></svg>';
 let tab='chat';
-function setTab(t){tab=t;$('#rooms').hidden=t!=='chat';$('#dds').hidden=t!=='dd';$('#frd').hidden=t!=='frd';$('#lTitle').textContent=t==='chat'?'채팅':t==='frd'?'캐릭터':'디데이';$('#bNew').hidden=t!=='chat'&&t!=='frd';$('#bEv').hidden=t!=='dd';$('#list').classList.toggle('ddm',t==='dd');if(t==='frd')renderFriends();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='dd'){ddView=null;renderDD()}}
+function setTab(t){tab=t;$('#rooms').hidden=t!=='chat';$('#dds').hidden=t!=='dd';$('#frd').hidden=t!=='frd';$('#lTitle').textContent=t==='chat'?'채팅':t==='frd'?'캐릭터':'디데이';$('#bNew').hidden=t!=='chat'&&t!=='frd';$('#bEv').hidden=t!=='dd';$('#list').classList.toggle('ddm',t==='dd');$('#fidx').hidden=t!=='frd'||!$('#list').classList.contains('ios');if(t==='frd')renderFriends();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='dd'){ddView=null;renderDD()}}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)};
 let ddAll=false;
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',CHB='ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ',IDX=[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎABCDEFGHIJKLMNOPQRSTUVWXYZ#'];
+function iniOf(n){const c=(n||'').trim()[0]||'#',k=c.charCodeAt(0);if(k>=0xAC00&&k<=0xD7A3)return CHB[Math.floor((k-0xAC00)/588)];const j=CHO.indexOf(c);if(j>=0)return CHB[j];const u=c.toUpperCase();return /[A-Z]/.test(u)?u:'#'}
+const avH=(img,name)=>img?`<img src="${img}" alt="">`:`<span class="ini">${esc([...(name||'?').trim()][0]||'?')}</span>`;
+let fq='';
 function renderFriends(){
-  const box=$('#frd'),rs=[...S.rooms].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  if(!rs.length){box.innerHTML=`<div class="empty"><b>아직 캐릭터가 없어요</b>+ 를 눌러 캐릭터를 만들어 보세요.</div>`;return}
-  box.innerHTML=`<div class="fh">캐릭터 ${rs.length}</div>`+rs.map(r=>`<button class="fr" data-id="${r.id}"><img src="${av(r)}" alt=""><span class="t"><b>${esc(r.name)}</b></span></button>`).join('');
-  box.onclick=e=>{const b=e.target.closest('[data-id]');if(b)friendCard(S.rooms.find(x=>x.id===b.dataset.id))};
+  const box=$('#frd'),ios=$('#list').classList.contains('ios');
+  let rs=[...S.rooms].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  if(!ios){$('#fidx').hidden=true;
+    if(!rs.length){box.innerHTML=`<div class="empty"><b>아직 캐릭터가 없어요</b>+ 를 눌러 캐릭터를 만들어 보세요.</div>`;return}
+    box.innerHTML=`<div class="fh">캐릭터 ${rs.length}</div>`+rs.map(r=>`<button class="fr" data-id="${r.id}"><img src="${av(r)}" alt=""><span class="t"><b>${esc(r.name)}</b></span></button>`).join('');}
+  else{
+    const per=(S.personas||[]).find(x=>x.id===S.set.lastPid)||(S.personas||[])[0],myN=per?per.name:(S.set.me||'나');
+    const q=fq.trim().toLowerCase();if(q)rs=rs.filter(r=>r.name.toLowerCase().includes(q));
+    const grp={};rs.forEach(r=>{const k=iniOf(r.name);(grp[k]=grp[k]||[]).push(r)});
+    let h=`<div class="fsr"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="fQ" type="search" placeholder="검색" value="${esc(fq)}" autocomplete="off"></div>`;
+    if(!q)h+=`<button class="fme" data-me="1">${avH(per&&per.img,myN)}<span><b>${esc(myN)}</b><small>내 카드</small></span></button>`;
+    h+=IDX.filter(k=>grp[k]).map(k=>`<div class="fsec" id="fs_${k}">${k}</div>`+grp[k].map((r,j,a)=>`<button class="fr${j===a.length-1?' endsec':''}" data-id="${r.id}">${avH(r.img,r.name)}<span class="t"><b>${esc(r.name)}</b></span></button>`).join('')).join('');
+    if(!rs.length)h+=`<div class="empty"><b>${q?'검색 결과가 없어요':'아직 캐릭터가 없어요'}</b>${q?'':'+ 를 눌러 캐릭터를 만들어 보세요.'}</div>`;
+    const foc=document.activeElement&&document.activeElement.id==='fQ';
+    box.innerHTML=h;
+    const qi=box.querySelector('#fQ');qi.oninput=()=>{fq=qi.value;renderFriends()};if(foc){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
+    const ix=$('#fidx');ix.innerHTML=IDX.map(k=>`<span data-k="${k}">${k}</span>`).join('');ix.hidden=!rs.length;
+  }
+  box.onclick=e=>{if(e.target.closest('[data-me]'))return setSheet('per');const b=e.target.closest('[data-id]');if(b)friendCard(S.rooms.find(x=>x.id===b.dataset.id))};
 }
+{const ix=$('#fidx');const jump=y=>{const els=[...ix.children];const el=els.find(c=>{const b=c.getBoundingClientRect();return y>=b.top&&y<b.bottom});if(!el)return;let k=IDX.indexOf(el.dataset.k);for(let n=k;n<IDX.length;n++){const t=document.getElementById('fs_'+IDX[n]);if(t){$('#frd').scrollTop=t.offsetTop-$('#frd').offsetTop;return}}$('#frd').scrollTop=1e6};
+ ix.addEventListener('pointerdown',e=>{e.preventDefault();ix.setPointerCapture(e.pointerId);jump(e.clientY)});ix.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')jump(e.clientY)})}
 function friendCard(r){
   if(!r)return;const d=dInfo(r);
   sheet(`<div class="dwprof" style="padding-top:18px"><img src="${av(r)}" alt=""><b>${esc(r.name)}</b>${d?`<small>${esc(r.dday.label||(d.past?'함께한 지':'디데이'))} ${d.past?d.n+'일':'D-'+d.n}</small>`:''}${firstLine(r.prompt)?`<p>${esc(r.prompt.split('\n').map(s=>s.trim()).filter(s=>s&&!/^[\[【].*[\]】]$/.test(s)).slice(0,3).join('\n'))}</p>`:''}</div>
