@@ -327,7 +327,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios #bPlus{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05)}
 #chat.ios #bPlus svg{width:26px;height:26px;stroke:#1c1c1e;stroke-width:1.4}
 #chat.ios #bPlus circle{display:none}
-#chat.ios .fld{display:flex;flex:1;min-width:0;align-items:flex-end;min-height:40px;border-radius:20px;padding:3px 4px 3px 14px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05)}
+#chat.ios .fld{flex-wrap:wrap;display:flex;flex:1;min-width:0;align-items:flex-end;min-height:40px;border-radius:20px;padding:3px 4px 3px 14px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05)}
 #chat.ios .bar textarea{flex:1;min-width:0;background:none;border:0;border-radius:0;padding:6px 0;font-size:17px;line-height:22px;align-self:center}
 #chat.ios .bar textarea::placeholder{color:#a6a6ab}
 .iosup{display:none}
@@ -354,14 +354,21 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .mplay svg{width:18px;height:18px;fill:#fff}
 .bub.mu.ld .mart{animation:shim 1.4s linear infinite;background:linear-gradient(110deg,#d9d9de 30%,#ececf0 50%,#d9d9de 70%);background-size:250% 100%}
 #chat .col:has(.bub.mu){max-width:88%!important}
-#chat.ios .bub.mu{width:318px!important;background:#232323!important;color:#fff!important;border-radius:20px!important;padding:11px 12px!important}
+#chat.ios .bub.mu{width:318px!important;background:var(--mbg,#232323)!important;color:#fff!important;border-radius:20px!important;padding:11px 12px!important}
 #chat.ios .bub.mu .mart{width:70px;height:70px;border-radius:7px;background:#3a3a3c}
 #chat.ios .bub.mu .mtx b{font-size:17px}
 #chat.ios .bub.mu .mtx small{font-size:15px;opacity:.85}
 #chat.ios .bub.mu .mtx i{font-size:15px;opacity:.6}
 #chat.ios .bub.mu .mplay{width:44px;height:44px;background:#000}
-#chat.ios .row.u.last .bub.mu::before{display:block!important;background:#232323}
+#chat.ios .row.u.last .bub.mu::before{display:block!important;background:var(--mbg,#232323)}
 #chat.ios .row .bub.ph::before,#chat.ios .row .bub.ph::after,#chat.ios .row .bub.stk::before,#chat.ios .row .bub.stk::after{display:none!important}
+#pcard{display:none}
+#chat.ios #pcard{display:block;flex:0 0 100%;width:100%;padding:8px 6px 4px 0;margin-left:-6px;margin-right:6px;box-sizing:content-box}
+#chat.ios #pcard[hidden]{display:none}
+#chat.ios #pcard .bub.mu{position:relative;width:282px!important;cursor:default}
+#chat.ios #pcard .bub.mu::before,#chat.ios #pcard .bub.mu::after{display:none!important}
+.pcx{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(120,120,128,.85);color:#fff;font-size:12px;display:grid;place-items:center}
+#chat.ios .fld:has(#pcard:not([hidden])){border-radius:24px}
 #rbar{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:6px 6px 8px 8px;margin-bottom:2px;border-bottom:1px solid #eee;font-size:13px;min-width:0}
 #rbar[hidden]{display:none}
 #rbar svg{width:18px;height:18px;flex:none;fill:none;stroke:#8e8e93;stroke-width:2}
@@ -434,7 +441,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
     <button class="eb iosonly" id="bPlus" aria-label="추가"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" style="stroke-width:1.6"/><path d="M12 8v8M8 12h8"/></svg></button>
     <button class="eb" id="bPic" aria-label="사진 보내기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l4.5-4.5 3 3L15 13l4 4"/></svg></button>
     <button class="eb" id="bEmo" aria-label="이모티콘"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button>
-    <div class="fld"><textarea id="inp" rows="1" placeholder="메시지 입력"></textarea>
+    <div class="fld"><div id="pcard" hidden></div><textarea id="inp" rows="1" placeholder="메시지 입력"></textarea>
     <button class="send" id="bSend" aria-label="전송"><svg class="kakicon" viewBox="0 0 24 24"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg><svg class="iosup" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:2.2"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
     <button class="send iosmic iosonly" id="bMic" aria-label="음성" tabindex="-1"><svg viewBox="0 0 24 24" style="fill:none;stroke:#8e8e93;stroke-width:1.8"><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zM12 18v4"/></svg></button></div>
   </div>
@@ -508,7 +515,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-72';
+const KEY='aitalk.v1',VER='2026.12.15-73';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -583,14 +590,18 @@ async function musicMeta(url){
   const d=await (await fetch('https://noembed.com/embed?url='+encodeURIComponent(url))).json();if(d.error)throw new Error(d.error);
   return{src:'youtube',title:d.title,artist:d.author_name||'',art:d.thumbnail_url||''};
 }
-async function loadMusic(r,m){m.mu={st:'wait'};render();try{m.mu=await musicMeta(m.t.trim())}catch(e){m.mu={st:'fail'}}save();if(curId===r.id)render()}
+function artColor(src){return new Promise(ok=>{if(!src)return ok('');const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>ok(''),6000);
+  im.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');g.drawImage(im,0,0,12,12);const d=g.getImageData(0,0,12,12).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}R/=n;G/=n;B/=n;
+    const L=(.299*R+.587*G+.114*B)/255,k=L>.55?.55/L:1;ok(`rgb(${Math.round(R*k)},${Math.round(G*k)},${Math.round(B*k)})`)}catch(_){ok('')}};im.onerror=()=>{clearTimeout(t);ok('')};im.src=src})}
+async function fullMeta(url){const x=await musicMeta(url);x.bg=await artColor(x.art);return x}
+async function loadMusic(r,m){m.mu={st:'wait'};render();try{m.mu=await fullMeta(m.t.trim())}catch(e){m.mu={st:'fail'}}save();if(curId===r.id)render()}
 const MUL={apple:'<svg viewBox="0 0 17 20" class="aplg"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 1.9 5.8 1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.8-1-2.8-4.3zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>music',spotify:'Spotify',youtube:'YouTube'};
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 let AU=null,AUi=-1;
 function muBub(m,i){const x=m.mu||{};const src=x.src||(/apple/.test(m.t)?'apple':/spotify/.test(m.t)?'spotify':'youtube');
   if(x.st==='wait'||!x.title)return `<div class="bub mu${x.st==='wait'?' ld':''}" data-i="${i}" data-mu="${i}"><span class="mart"></span><span class="mtx"><b>${x.st==='wait'?'불러오는 중…':'음악 링크'}</b><small>${x.st==='wait'?'':esc(m.t.trim().replace(/^https?:\/\//,'').slice(0,40))}</small><i>${MUL[src]}</i></span></div>`;
   const on=AUi===i&&AU&&!AU.paused;
-  return `<div class="bub mu" data-i="${i}" data-mu="${i}"><span class="mart">${x.art?`<img src="${esc(x.art)}" alt="">`:''}</span><span class="mtx"><b>${esc(x.title)}</b>${x.artist?`<small>${esc(x.artist)}</small>`:''}<i>${MUL[src]}</i></span><button class="mplay" data-play="${i}" aria-label="재생">${on?PAUSE:PLAY}</button></div>`}
+  return `<div class="bub mu" data-i="${i}" data-mu="${i}"${x.bg?` style="--mbg:${x.bg}"`:''}><span class="mart">${x.art?`<img src="${esc(x.art)}" alt="">`:''}</span><span class="mtx"><b>${esc(x.title)}</b>${x.artist?`<small>${esc(x.artist)}</small>`:''}<i>${MUL[src]}</i></span><button class="mplay" data-play="${i}" aria-label="재생">${on?PAUSE:PLAY}</button></div>`}
 const CAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function rqH(m){if(!m.re)return '';return `<span class="rq" data-rq="${m.re.ts||''}"><b>${esc(m.re.who)}에게 답장</b><i>${esc(m.re.t)}</i></span>`}
 function snip(m){return ER.test(m.t)?'이모티콘':PR.test(m.t)?'사진':m.t.replace(/\s+/g,' ').slice(0,60)}
@@ -608,7 +619,7 @@ function bubble(m,i){
   return `<div class="bub" data-i="${i}">${rqH(m)}${esc(m.t)}</div>`;
 }
 
-let S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=null;
+let PEND=null,S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=null;
 
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return fix(d)}
 function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];d.personas=Array.isArray(d.personas)?d.personas:[];if(d.set.rule&&!d.set.rule.includes('반복하지 않는다'))d.set.rule=d.set.rule.trim()+'\n'+RULE_ADD;return d}
@@ -927,7 +938,7 @@ function openRoom(id,push=true){
   render();
   maybePoke(r);
 }
-function closeRoom(){setReply(null);$('#drw').classList.remove('on');if(tab==='dd')setTimeout(renderDD);curId=null;emoPanel(false);$('#chat').classList.add('off');applyTheme();renderList();inp.blur()}
+function closeRoom(){setReply(null);if(PEND){PEND=null;drawPend()}if(AU)AU.pause();$('#drw').classList.remove('on');if(tab==='dd')setTimeout(renderDD);curId=null;emoPanel(false);$('#chat').classList.add('off');applyTheme();renderList();inp.blur()}
 $('#bBack').onclick=()=>{history.state&&history.state.room?history.back():closeRoom()};
 addEventListener('popstate',()=>{if($('#view').classList.contains('on')){$('#view').classList.remove('on');history.pushState($('#album').classList.contains('on')?{album:1}:curId?{room:curId}:{},'');return}if($('#album').classList.contains('on')){closeAlbum();return}if($('#ov').classList.contains('on')){closeSheet();if(curId)history.pushState({room:curId},'');return}if(curId)closeRoom()});
 
@@ -960,13 +971,26 @@ log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cu
 
 /* input */
 const coarse=matchMedia('(pointer:coarse)').matches;
-function grow(){const b0=$('#chat').classList.contains('ios')?'34px':'40px';inp.style.height=b0;inp.style.height=Math.min(inp.scrollHeight,130)+'px';const on=!!inp.value.trim();$('#bSend').classList.toggle('on',on);$('#chat').classList.toggle('typing',on)}
-inp.addEventListener('input',()=>{grow();if(timerOn)schedule()});
+function grow(){const b0=$('#chat').classList.contains('ios')?'34px':'40px';inp.style.height=b0;inp.style.height=Math.min(inp.scrollHeight,130)+'px';const on=!!inp.value.trim()||!!PEND;$('#bSend').classList.toggle('on',on);$('#chat').classList.toggle('typing',on)}
+function drawPend(){const c=$('#pcard');if(!PEND){c.hidden=true;c.innerHTML='';grow();return}
+  const x=PEND.mu||{},src=/apple/.test(PEND.url)?'apple':/spotify/.test(PEND.url)?'spotify':'youtube',on=AUi===-2&&AU&&!AU.paused;
+  c.hidden=false;c.innerHTML=`<div class="bub mu${x.title?'':' ld'}"${x.bg?` style="--mbg:${x.bg}"`:''}><span class="mart">${x.art?`<img src="${esc(x.art)}" alt="">`:''}</span><span class="mtx"><b>${esc(x.title||(x.st==='fail'?'음악 링크':'불러오는 중…'))}</b>${x.artist?`<small>${esc(x.artist)}</small>`:''}<i>${MUL[src]}</i></span>${x.title?`<button class="mplay" id="pPlay" aria-label="재생">${on?PAUSE:PLAY}</button>`:''}<button class="pcx" id="pX" aria-label="빼기">✕</button></div>`;grow()}
+function setPend(url){if(AU&&AUi===-2)AU.pause();const P={url,mu:{st:'wait'}};PEND=P;drawPend();fullMeta(url).then(m=>{P.mu=m},()=>{P.mu={st:'fail'}}).then(()=>{if(PEND===P)drawPend()})}
+$('#pcard').addEventListener('mousedown',e=>e.preventDefault());
+$('#pcard').addEventListener('click',e=>{if(e.target.closest('#pX')){if(AU&&AUi===-2)AU.pause();PEND=null;drawPend();return}
+  if(e.target.closest('#pPlay')&&PEND&&PEND.mu.prev){if(AUi===-2&&AU){AU.paused?AU.play():AU.pause()}else{if(AU)AU.pause();AU=new Audio(PEND.mu.prev);AUi=-2;AU.onended=AU.onpause=AU.onplay=()=>drawPend();AU.play().catch(()=>toast('재생할 수 없어요'))}}});
+inp.addEventListener('input',()=>{
+  if($('#chat').classList.contains('ios')){const mk=inp.value.match(MUF);if(mk){inp.value=inp.value.replace(mk[0],'').replace(/[ \t]{2,}/g,' ').trim();setPend(mk[0])}}
+  grow();if(timerOn)schedule()});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!coarse&&!e.isComposing){e.preventDefault();send()}});
 $('#bSend').addEventListener('mousedown',e=>e.preventDefault());
 $('#bSend').onclick=send;
 function send(){
-  let t=inp.value.trim();const r=cur();if(!t||!r)return;
+  let t=inp.value.trim();const r=cur();if(!r)return;
+  if(PEND){const P=PEND;PEND=null;if(AU&&AUi===-2)AU.pause();drawPend();const nm={r:'u',t:P.url,ts:Date.now()};if(RP&&RP.rid===r.id)nm.re={who:RP.who,t:RP.t,ts:RP.ts};setReply(null);
+    if(P.mu&&P.mu.title)nm.mu=P.mu;r.msgs.push(nm);r.up=Date.now();save();if(!nm.mu)loadMusic(r,nm);
+    if(!t){inp.value='';grow();render();schedule();return}}
+  if(!t)return;
   const mlk=t.match(MUF);if(mlk&&t!==mlk[0]){const rest=t.replace(mlk[0],'').trim();inp.value=rest;send();inp.value=mlk[0];return send()}
   errHtml='';const nm={r:'u',t,ts:Date.now()};if(RP&&RP.rid===r.id)nm.re={who:RP.who,t:RP.t,ts:RP.ts};setReply(null);r.msgs.push(nm);r.up=Date.now();save();if(MUR.test(t))loadMusic(r,nm);
   inp.value='';grow();render();schedule();
