@@ -541,7 +541,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-87';
+const KEY='aitalk.v1',VER='2026.12.15-88';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -869,7 +869,7 @@ function renderDDList(){
   const box=$('#dds'),rs=S.rooms.filter(r=>r.dday&&r.dday.date),t=today0();
   box.innerHTML=`<div class="ddlist">${rs.map(r=>{
     const d=dInfo(r),me=meName(r);
-    return `<button class="ddc${r.ddBg?' bg':''}" data-open="${r.id}"${r.ddBg?` style="background-image:url('${r.ddBg}');--dim:${r.ddDim!=null?r.ddDim:.3}"`:''}><div class="top">${ddIco(r)}<span class="tt"><b>${esc(r.ddMeName||me)} & ${esc(r.ddCharName||r.name)}</b><small>${esc(r.dday.label||(d.past?'함께한 지':'디데이'))} · ${ymd2(d.st)}</small></span></div><span class="num">${d.past?`${d.n}<small>일</small>`:`D-${d.n}`}</span></button>`;
+    return `<button class="ddc${r.ddBg?' bg':''}" data-open="${r.id}"${r.ddBg?` style="background-image:url('${r.ddBg}');--dim:${r.ddDim!=null?r.ddDim:.3}"`:''}><div class="top"><span class="tt"><b>${esc(r.ddMeName||me)} & ${esc(r.ddCharName||r.name)}</b><small>${esc(r.dday.label||(d.past?'함께한 지':'디데이'))} · ${ymd2(d.st)}</small></span></div><span class="num">${d.past?`${d.n}<small>일</small>`:`D-${d.n}`}</span></button>`;
   }).join('')}</div>`;
   box.onclick=e=>{const b=e.target.closest('[data-open]');if(b){ddView=b.dataset.open;box.scrollTop=0;renderDD()}};
 }
@@ -920,7 +920,6 @@ function ddEdit(r){
     <label class="f"><span>상대 이름</span><input id="dC" value="${esc(r.ddCharName||'')}" placeholder="${esc(r.name)}"></label>
   </div>
   <label class="f"><span>디데이 문구</span><input id="dL" value="${esc(r.dday.label||'')}" placeholder="함께한 지"></label>
-  <label class="f"><span>아이콘 이모지</span><input id="dEmoI" value="${esc(r.ddEmoji||'')}" placeholder="비우면 하트" maxlength="8" style="text-align:center;font-size:24px"><small>키보드의 이모지 버튼(🙂 또는 🌐 옆)을 눌러 원하는 이모지를 넣으세요.</small></label>
   <label class="f"><span>기준 날짜</span><input id="dD" type="date" value="${esc(r.dday.date)}"></label>
   <div class="f"><span>배경</span><div class="bgp" id="dBgP" style="${bg?`background-image:url('${bg}')`:'background:linear-gradient(160deg,#ecdcdb,#cfb3b2)'}"></div></div>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px"><button class="sub" id="dBgPick" style="margin:0">배경 사진 고르기</button><button class="sub" id="dBgDel" style="margin:0">기본 배경</button></div>
@@ -933,7 +932,7 @@ function ddEdit(r){
     q('#dBgDel').onclick=()=>{bg='';pv()};
     q('#dDim').oninput=pv;
     q('#dBgF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const src=await loadFile(f);const im=new Image();im.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);bg=c.toDataURL('image/jpeg',.85);pv()};im.src=src}catch(_){toast('이미지를 읽을 수 없어요')}};
-    q('#dOk').onclick=()=>{const v=x=>q(x).value.trim();r.ddMeName=v('#dM');r.ddCharName=v('#dC');r.dday.label=v('#dL');if(v('#dD'))r.dday.date=v('#dD');r.ddBg=bg;if(!bg)delete r.ddBg;r.ddDim=+q('#dDim').value;const em=q('#dEmoI').value.trim();if(em)r.ddEmoji=[...em][0];else delete r.ddEmoji;save();closeSheet();renderDD()};
+    q('#dOk').onclick=()=>{const v=x=>q(x).value.trim();r.ddMeName=v('#dM');r.ddCharName=v('#dC');r.dday.label=v('#dL');if(v('#dD'))r.dday.date=v('#dD');r.ddBg=bg;if(!bg)delete r.ddBg;r.ddDim=+q('#dDim').value;save();closeSheet();renderDD()};
   });
 }
 function picMenu(r,which){
