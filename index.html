@@ -301,11 +301,28 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios.typing #bSend{display:grid}
 #chat.ios .row.u .bub .tri{color:#e3f0ffd9}
 #chat.ios .bub .tri{color:#6b7076}
+#rbar{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:6px 6px 8px 8px;margin-bottom:2px;border-bottom:1px solid #eee;font-size:13px;min-width:0}
+#rbar[hidden]{display:none}
+#rbar svg{width:18px;height:18px;flex:none;fill:none;stroke:#8e8e93;stroke-width:2}
+#rbar div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#rbar b{font-size:12.5px;color:#333}
+#rbar span{color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbX{border:0;background:#eee;color:#777;width:22px;height:22px;border-radius:50%;font-size:11px;flex:none;cursor:pointer}
+#chat.ios #rbar{border:0;border-radius:16px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05);padding:7px 8px 7px 12px;margin-bottom:6px}
+.bub .rq{display:block;font-size:12.5px;line-height:1.35;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(0,0,0,.1);cursor:pointer;max-width:240px}
+.bub .rq b{display:block;font-weight:600;opacity:.75}
+.bub .rq i{display:block;font-style:normal;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat.ios .row.u .bub .rq{border-color:rgba(255,255,255,.35)}
+.line{position:relative}
+.rpa{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(0,0,0,.08);display:grid;place-items:center;opacity:0;pointer-events:none}
+.rpa svg{width:17px;height:17px;fill:none;stroke:#555;stroke-width:2.2}
+.row.flash .bub{animation:flash 1s}
+@keyframes flash{0%,60%{filter:brightness(.82)}100%{filter:none}}
 @keyframes iSend{0%{transform:translateY(70px) scale(.86);opacity:0}35%{opacity:1}70%{transform:translateY(-3px) scale(1.01)}100%{transform:none}}
 @keyframes iRecv{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:none}}
 @keyframes iFade{from{opacity:0}to{opacity:1}}
-#chat.ios .row.u.new .line{animation:iSend .42s cubic-bezier(.25,.8,.3,1) var(--ad,0ms) both;transform-origin:100% 100%}
-#chat.ios .row.a.new .line{animation:iRecv .34s cubic-bezier(.3,.9,.35,1.1) var(--ad,0ms) both;transform-origin:0 100%}
+#chat.ios .row.u.new .line{animation:iSend .42s cubic-bezier(.25,.8,.3,1) var(--ad,0ms) backwards;transform-origin:100% 100%}
+#chat.ios .row.a.new .line{animation:iRecv .34s cubic-bezier(.3,.9,.35,1.1) var(--ad,0ms) backwards;transform-origin:0 100%}
 #chat.ios .sent.new{animation:iFade .3s calc(.3s + var(--ad,0ms)) both}
 #chat.ios #bSend:active .iosup,#chat.ios #bPlus:active{transform:scale(.88);transition:transform .1s}
 @media (prefers-reduced-motion:reduce){#chat.ios .new .line,#chat.ios .sent.new{animation:none}}
@@ -319,7 +336,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .err{text-align:center;margin:12px 0}
 .err span{display:inline-block;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;padding:7px 12px;border-radius:12px;max-width:90%;line-height:1.45}
 .err button{display:block;margin:6px auto 0;color:#ffe76a;font-weight:600;font-size:12.5px}
-.bar{display:flex;align-items:flex-end;gap:6px;background:#fff;padding:7px 8px calc(7px + env(safe-area-inset-bottom));flex:none}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;background:#fff;padding:7px 8px calc(7px + env(safe-area-inset-bottom));flex:none}
 .bar textarea{flex:1;resize:none;border:0;background:#f2f2f2;border-radius:20px;padding:9px 15px;max-height:130px;line-height:1.38;outline:none;height:40px;display:block}
 .send{width:40px;height:40px;border-radius:50%;background:#ececec;color:#b4b4b4;display:grid;place-items:center;flex:none;transition:background .15s}
 .send.on{background:var(--yel);color:#3a1d1d}
@@ -352,6 +369,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
   </header>
   <div id="log"></div>
   <div class="bar">
+    <div id="rbar" hidden><svg viewBox="0 0 24 24"><path d="M10 7L4 12l6 5M4 12h10a6 6 0 0 1 6 6v1"/></svg><div><b id="rbWho"></b><span id="rbTxt"></span></div><button id="rbX" aria-label="답장 취소">✕</button></div>
     <button class="eb iosonly" id="bPlus" aria-label="추가"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" style="stroke-width:1.6"/><path d="M12 8v8M8 12h8"/></svg></button>
     <button class="eb" id="bPic" aria-label="사진 보내기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l4.5-4.5 3 3L15 13l4 4"/></svg></button>
     <button class="eb" id="bEmo" aria-label="이모티콘"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button>
@@ -429,7 +447,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-67';
+const KEY='aitalk.v1',VER='2026.12.15-68';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -489,6 +507,8 @@ function stk(a,e){
 }
 const preview=t=>ER.test(t)?'이모티콘을 보냈습니다.':PR.test(t)?'사진을 보냈습니다.':t;
 const CAM='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function rqH(m){if(!m.re)return '';return `<span class="rq" data-rq="${m.re.ts||''}"><b>${esc(m.re.who)}에게 답장</b><i>${esc(m.re.t)}</i></span>`}
+function snip(m){return ER.test(m.t)?'이모티콘':PR.test(m.t)?'사진':m.t.replace(/\s+/g,' ').slice(0,60)}
 function bubble(m,i){
   const e=m.t.match(ER);if(e){const[a,k]=emoKey(e[1]);return `<div class="bub stk" data-i="${i}"><img src="${stk(a,k)}" alt="${esc(a+' '+k)}"></div>`}
   const p=m.t.match(PR);if(p){
@@ -497,9 +517,9 @@ function bubble(m,i){
     if(m.gen==='fail')return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span><span class="st">사진 생성 실패: ${esc((m.err||'').slice(0,80))}</span><button class="rg" data-rg="${i}">다시 생성</button></div>`;
     return `<div class="bub ph" data-i="${i}">${CAM}<span>${esc(p[1])}</span>${!m.up&&S.set.nai&&S.set.nai.token?`<button class="rg" data-rg="${i}">사진 만들기</button>`:''}</div>`;}
   const mode=S.rooms.find(x=>x.id===curId),tm=mode&&(mode.trMode||'always');
-  if(m.tr&&tm==='tap')return `<div class="bub trbtn" data-i="${i}" data-tr="${i}">${esc(m.t)}${m.showtr?`<span class="tri">${esc(m.tr)}</span>`:'<span class="trtag">번역</span>'}</div>`;
-  if(m.tr&&tm==='always')return `<div class="bub" data-i="${i}">${esc(m.t)}<span class="tri">${esc(m.tr)}</span></div>`;
-  return `<div class="bub" data-i="${i}">${esc(m.t)}</div>`;
+  if(m.tr&&tm==='tap')return `<div class="bub trbtn" data-i="${i}" data-tr="${i}">${rqH(m)}${esc(m.t)}${m.showtr?`<span class="tri">${esc(m.tr)}</span>`:'<span class="trtag">번역</span>'}</div>`;
+  if(m.tr&&tm==='always')return `<div class="bub" data-i="${i}">${rqH(m)}${esc(m.t)}<span class="tri">${esc(m.tr)}</span></div>`;
+  return `<div class="bub" data-i="${i}">${rqH(m)}${esc(m.t)}</div>`;
 }
 
 let S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=null;
@@ -800,7 +820,7 @@ function openRoom(id,push=true){
   render();
   maybePoke(r);
 }
-function closeRoom(){$('#drw').classList.remove('on');if(tab==='dd')setTimeout(renderDD);curId=null;emoPanel(false);$('#chat').classList.add('off');applyTheme();renderList();inp.blur()}
+function closeRoom(){setReply(null);$('#drw').classList.remove('on');if(tab==='dd')setTimeout(renderDD);curId=null;emoPanel(false);$('#chat').classList.add('off');applyTheme();renderList();inp.blur()}
 $('#bBack').onclick=()=>{history.state&&history.state.room?history.back():closeRoom()};
 addEventListener('popstate',()=>{if($('#view').classList.contains('on')){$('#view').classList.remove('on');history.pushState($('#album').classList.contains('on')?{album:1}:curId?{room:curId}:{},'');return}if($('#album').classList.contains('on')){closeAlbum();return}if($('#ov').classList.contains('on')){closeSheet();if(curId)history.pushState({room:curId},'');return}if(curId)closeRoom()});
 
@@ -840,7 +860,7 @@ $('#bSend').addEventListener('mousedown',e=>e.preventDefault());
 $('#bSend').onclick=send;
 function send(){
   const t=inp.value.trim(),r=cur();if(!t||!r)return;
-  errHtml='';r.msgs.push({r:'u',t,ts:Date.now()});r.up=Date.now();save();
+  errHtml='';const nm={r:'u',t,ts:Date.now()};if(RP&&RP.rid===r.id)nm.re={who:RP.who,t:RP.t,ts:RP.ts};setReply(null);r.msgs.push(nm);r.up=Date.now();save();
   inp.value='';grow();render();schedule();
 }
 function schedule(){clearTimeout(timer);timerOn=true;timer=setTimeout(reply,Math.max(0,+S.set.wait||0)*1000)}
@@ -911,7 +931,7 @@ function buildMsgs(r,imgMap={}){
   const out=[];
   let sl=r.msgs.slice(-Math.max(4,+S.set.ctx||80));
   if(sl.length&&sl[sl.length-1].r==='a'){const pd=sl.filter(m=>m.r==='u'&&m.ts>(r.ansTs||0));if(pd.length)sl=[...sl.filter(m=>!pd.includes(m)),...pd]}
-  for(const m of sl){const role=m.r==='u'?'user':'assistant',l=out[out.length-1],im=m.up&&imgMap[m.img]?[imgMap[m.img]]:[];if(l&&l.role===role){l.content+='\n'+m.t;l.imgs.push(...im)}else out.push({role,content:m.t,imgs:im})}
+  for(const m of sl){const tx=m.re?`(${m.re.who}의 "${m.re.t}"에 답장) ${m.t}`:m.t,role=m.r==='u'?'user':'assistant',l=out[out.length-1],im=m.up&&imgMap[m.img]?[imgMap[m.img]]:[];if(l&&l.role===role){l.content+='\n'+tx;l.imgs.push(...im)}else out.push({role,content:tx,imgs:im})}
   if(!out.length||out[0].role!=='user')out.unshift({role:'user',content:'(채팅방에 들어왔다)'});
   if(out[out.length-1].role!=='user')out.push({role:'user',content:'(이어서 자연스럽게 다음 메시지를 보낸다)'});
   const nd=picNudge(r);if(nd)out[out.length-1].content+=nd;
@@ -1112,6 +1132,24 @@ function closeAlbum(){$('#album').classList.remove('on')}
 $('#aBack').onclick=()=>history.state&&history.state.album?history.back():closeAlbum();
 
 /* long-press actions */
+let RP=null;
+function setReply(i){const r=cur();const m=r&&i!=null&&r.msgs[i];
+  if(!m){RP=null;$('#rbar').hidden=true;return}
+  RP={rid:r.id,ts:m.ts,t:snip(m),who:m.r==='a'?r.name:meName(r)};
+  $('#rbWho').textContent=RP.who+'에게 답장';$('#rbTxt').textContent=RP.t;$('#rbar').hidden=false;inp.focus();toBottom()}
+$('#rbX').addEventListener('mousedown',e=>e.preventDefault());
+$('#rbX').onclick=()=>setReply(null);
+log.addEventListener('click',e=>{const q=e.target.closest('[data-rq]');if(!q||!q.dataset.rq)return;e.stopPropagation();const r=cur(),k=r.msgs.findIndex(x=>String(x.ts)===q.dataset.rq);const b=k>=0&&log.querySelector(`.bub[data-i="${k}"]`);if(!b)return toast('원래 메시지를 찾을 수 없어요');b.scrollIntoView({block:'center',behavior:'smooth'});const row=b.closest('.row');row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash')},true);
+const SW={};
+log.addEventListener('touchstart',e=>{const b=e.target.closest('.bub[data-i]');SW.b=null;if(!b||e.touches.length>1)return;const t=e.touches[0];Object.assign(SW,{b,ln:b.closest('.line'),x:t.clientX,y:t.clientY,on:false,no:false,d:0,hit:false,dir:$('#chat').classList.contains('ios')?1:-1})},{passive:true});
+log.addEventListener('touchmove',e=>{if(!SW.b||SW.no)return;const t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
+  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW.no=true;return}if(Math.abs(dx)<10)return;if(dx*SW.dir<0){SW.no=true;return}SW.on=true;clearTimeout(lp);
+    const a=document.createElement('div');a.className='rpa';a.innerHTML='<svg viewBox="0 0 24 24"><path d="M10 7L4 12l6 5M4 12h10a6 6 0 0 1 6 6v1"/></svg>';a.style[SW.dir>0?'left':'right']='-46px';SW.ln.appendChild(a);SW.a=a;SW.ln.style.transition='none'}
+  e.preventDefault();let d=Math.max(0,dx*SW.dir);d=d>60?60+(d-60)*.3:d;SW.d=d;SW.ln.style.transform=`translateX(${d*SW.dir}px)`;SW.a.style.opacity=Math.min(1,d/55);SW.a.style.transform=`scale(${.6+Math.min(1,d/55)*.4})`;
+  const hit=d>=55;if(hit&&!SW.hit&&navigator.vibrate)navigator.vibrate(8);SW.hit=hit},{passive:false});
+function swEnd(){if(!SW.b||!SW.on){SW.b=null;return}const ln=SW.ln,a=SW.a,i=+SW.b.dataset.i,hit=SW.hit;SW.b=null;
+  ln.style.transition='transform .22s cubic-bezier(.3,.8,.3,1)';ln.style.transform='';setTimeout(()=>{a.remove();ln.style.transition=''},230);if(hit)setReply(i)}
+log.addEventListener('touchend',swEnd);log.addEventListener('touchcancel',swEnd);
 let lp,lpEl;
 log.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub[data-i]');if(!b)return;lpEl=b;lp=setTimeout(()=>{b.classList.add('hl');msgAct(+b.dataset.i)},450)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>log.addEventListener(ev,()=>clearTimeout(lp)));
@@ -1121,11 +1159,12 @@ function msgAct(i){
   const r=cur(),m=r.msgs[i];if(!m)return;
   const tail=m.r==='a'&&r.msgs.slice(i).every(x=>x.r==='a');
   sheet(`<div class="prev">${esc(m.t)}</div><div class="acts">
-    <button data-a="copy">복사</button><button data-a="edit">수정</button>
+    <button data-a="reply">답장</button><button data-a="copy">복사</button><button data-a="edit">수정</button>
     ${!m.up&&PR.test(m.t)&&S.set.nai&&S.set.nai.token?'<button data-a="pic">사진 다시 생성</button>':''}
     ${tail?'<button data-a="regen">답장 다시 받기</button>':''}
     <button data-a="del" class="red">삭제</button></div>`,s=>{
     s.querySelector('.acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+      if(a==='reply'){closeSheet();return setReply(i)}
       if(a==='copy'){(navigator.clipboard?navigator.clipboard.writeText(m.t):Promise.reject()).then(()=>toast('복사했어요'),()=>toast('복사할 수 없어요'));closeSheet()}
       if(a==='edit')editMsg(i);
       if(a==='pic'){closeSheet();delete m.plan;makePic(r,m)}
