@@ -287,11 +287,11 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios .top{position:absolute;left:0;right:0;top:0;z-index:5;border:0;min-height:0;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 8px) 14px 22px;background:linear-gradient(#fff 0,#fff 45%,rgba(255,255,255,.85) 70%,rgba(255,255,255,0));pointer-events:none}
 #chat.ios .top>*{pointer-events:auto}
 .cav{display:none}
-#chat.ios .cav{display:block;width:54px;height:54px;border-radius:50%;object-fit:cover;background:#c7d2dd;margin:0 auto -9px;position:relative;z-index:2}
+#chat.ios .cav{display:block;width:54px;height:54px;border-radius:50%;object-fit:cover;background:#c7d2dd;margin:0 auto -6px;position:relative;z-index:2}
 #chat.ios .ct{order:2;flex:1;align-items:center;cursor:pointer;min-width:0}
 .nmline{display:inline-flex;align-items:center;gap:2px}
 .cgt{display:none}
-#chat.ios .nmline{position:relative;z-index:1;gap:4px;padding:5px 12px 5px 14px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 10px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.06);max-width:100%}
+#chat.ios .nmline{position:relative;z-index:1;gap:4px;padding:8px 12px 5px 14px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 10px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.06);max-width:100%}
 #chat.ios .cgt{display:inline-grid;place-items:center;margin-left:1px}
 #chat.ios .cgt svg{width:7px;height:12px;fill:none;stroke:#6e6e73;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 #chat.ios h2{font-size:15.5px;font-weight:700;color:#000;letter-spacing:-.01em}
@@ -529,7 +529,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-82';
+const KEY='aitalk.v1',VER='2026.12.15-83';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
