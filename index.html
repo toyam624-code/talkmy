@@ -324,18 +324,18 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .fld{display:contents}
 #chat.ios .bar{position:absolute;left:0;right:0;bottom:0;z-index:5;align-items:flex-end;gap:8px;padding:16px 12px calc(10px + env(safe-area-inset-bottom));border:0;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.85) 35%,#fff 70%)}
 #chat.ios .eb{display:none}
-#chat.ios #bPlus{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05)}
+#chat.ios #bPlus{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.05),inset 0 0 0 1px rgba(0,0,0,.11)}
 #chat.ios #bPlus svg{width:26px;height:26px;stroke:#1c1c1e;stroke-width:1.4}
 #chat.ios #bPlus circle{display:none}
-#chat.ios .fld{flex-wrap:wrap;display:flex;flex:1;min-width:0;align-items:flex-end;min-height:40px;border-radius:20px;padding:3px 4px 3px 14px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05)}
-#chat.ios .bar textarea{flex:1;min-width:0;background:none;border:0;border-radius:0;padding:6px 0;font-size:17px;line-height:22px;align-self:center}
+#chat.ios .fld{flex-wrap:wrap;display:flex;flex:1;min-width:0;align-items:flex-end;min-height:40px;border-radius:20px;padding:6px 6px 6px 16px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 1px 8px rgba(0,0,0,.05),inset 0 0 0 1px rgba(0,0,0,.11)}
+#chat.ios .bar textarea{flex:1;min-width:0;background:none;border:0;border-radius:0;padding:3px 0;font-size:17px;line-height:22px;align-self:flex-end;word-break:keep-all;overflow-wrap:anywhere}
 #chat.ios .bar textarea::placeholder{color:#a6a6ab}
 .iosup{display:none}
 #chat.ios #bSend .kakicon{display:none}
-#chat.ios #bSend{background:none;width:auto;height:32px;flex:none;padding:0}
+#chat.ios #bSend{background:none;width:auto;height:28px;flex:none;padding:0;margin-left:8px}
 #chat.ios #bSend.on{background:none}
-#chat.ios #bSend.on .iosup{display:block;background:#2f7ff6;border-radius:16px;padding:5px 0;width:44px;height:32px;stroke-width:2!important}
-#chat.ios #bMic{display:grid;place-items:center;width:32px;height:32px;background:none;flex:none}
+#chat.ios #bSend.on .iosup{display:block;background:#173fd4;border-radius:14px;padding:3px 0;width:38px;height:28px;stroke-width:2.2!important}
+#chat.ios #bMic{display:grid;place-items:center;width:28px;height:28px;background:none;flex:none}
 #chat.ios.typing #bMic{display:none}
 #chat.ios:not(.typing) #bSend{display:none}
 #chat.ios.typing #bSend{display:grid}
@@ -379,7 +379,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios #pcard .pcx{top:6px;right:6px;width:20px;height:20px;font-size:10px}
 #chat.ios #pcard .bub.mu::before,#chat.ios #pcard .bub.mu::after{display:none!important}
 .pcx{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(120,120,128,.85);color:#fff;font-size:12px;display:grid;place-items:center}
-#chat.ios .fld:has(#pcard:not([hidden])){border-radius:24px;padding:6px 8px 8px 16px}
+#chat.ios .fld:has(#pcard:not([hidden])){border-radius:24px;padding:6px 6px 6px 16px}
 #chat.ios .fld:has(#pcard:not([hidden])) #pcard{padding:4px 0 6px;margin:0 0 0 -8px;width:calc(100% + 8px);box-sizing:border-box}
 #chat.ios .fld:has(#pcard:not([hidden])) textarea{min-width:55%}
 #rbar{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:6px 6px 8px 8px;margin-bottom:2px;border-bottom:1px solid #eee;font-size:13px;min-width:0}
@@ -389,7 +389,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #rbar b{font-size:12.5px;color:#333}
 #rbar span{color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rbX{border:0;background:#eee;color:#777;width:22px;height:22px;border-radius:50%;font-size:11px;flex:none;cursor:pointer}
-#chat.ios #rbar{border:0;border-radius:16px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 8px rgba(0,0,0,.07),inset 0 0 0 1px rgba(0,0,0,.05);padding:7px 8px 7px 12px;margin-bottom:6px}
+#chat.ios #rbar{border:0;border-radius:16px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 8px rgba(0,0,0,.05),inset 0 0 0 1px rgba(0,0,0,.11);padding:7px 8px 7px 12px;margin-bottom:6px}
 .bub .rq{display:block;font-size:12.5px;line-height:1.35;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(0,0,0,.1);cursor:pointer;max-width:240px}
 .bub .rq b{display:block;font-weight:600;opacity:.75}
 .bub .rq i{display:block;font-style:normal;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -528,7 +528,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-78';
+const KEY='aitalk.v1',VER='2026.12.15-79';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -984,7 +984,7 @@ log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cu
 
 /* input */
 const coarse=matchMedia('(pointer:coarse)').matches;
-function grow(){const b0=$('#chat').classList.contains('ios')?'34px':'40px';inp.style.height=b0;inp.style.height=Math.min(inp.scrollHeight,130)+'px';const on=!!inp.value.trim()||!!PEND;$('#bSend').classList.toggle('on',on);$('#chat').classList.toggle('typing',on)}
+function grow(){const b0=$('#chat').classList.contains('ios')?'28px':'40px';inp.style.height=b0;inp.style.height=Math.min(inp.scrollHeight,130)+'px';const on=!!inp.value.trim()||!!PEND;$('#bSend').classList.toggle('on',on);$('#chat').classList.toggle('typing',on)}
 function drawPend(){const c=$('#pcard');if(!PEND){c.hidden=true;c.innerHTML='';grow();return}
   const x=PEND.mu||{},src=/apple/.test(PEND.url)?'apple':/spotify/.test(PEND.url)?'spotify':'youtube',on=AUi===-2&&AU&&!AU.paused;
   c.hidden=false;c.innerHTML=`<div class="bub mu${x.title?'':' ld'}"${x.bg?` style="--mbg:${x.bg}"`:''}><span class="mart">${x.art?`<img src="${esc(x.art)}" alt="">`:''}</span><span class="mtx"><b>${esc(x.title||(x.st==='fail'?'음악 링크':'불러오는 중…'))}</b>${x.artist?`<small>${esc(x.artist)}</small>`:''}<i>${MUL[src]}</i></span>${x.title?`<button class="mplay" id="pPlay" aria-label="재생">${on?PAUSE:PLAY}</button>`:''}<button class="pcx" id="pX" aria-label="빼기">✕</button></div>`;grow()}
