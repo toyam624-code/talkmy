@@ -308,9 +308,9 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 #chat.ios .row.first{margin-top:15px}
 #chat.ios .row .pf,#chat.ios .nm{display:none}
 #chat.ios .row.a .col{padding-left:4px;align-items:flex-start}
-#chat.ios .col{max-width:74%}
+#chat.ios .col{max-width:78%}
 #chat.ios .row.u .col{padding-right:3px}
-#chat.ios .bub{position:relative;width:fit-content;max-width:100%;border-radius:20px!important;background:#e9e9eb;color:#000;font-size:calc(17px * var(--fz,1));line-height:1.33;padding:8px 14px;word-break:keep-all;overflow-wrap:anywhere}
+#chat.ios .bub{position:relative;width:fit-content;max-width:100%;border-radius:20px!important;background:#e9e9eb;color:#000;font-size:calc(17px * var(--fz,1));line-height:1.22;padding:8px 14px 7.5px;word-break:keep-all;overflow-wrap:anywhere}
 #chat.ios .row.u .bub{background:#4ba3f6;color:#fff}
 #chat.ios .bub::before,#chat.ios .bub::after{display:none;content:'';position:absolute;bottom:0;clip-path:none;top:auto;width:auto;height:auto}
 #chat.ios .row.a.last .bub::before{display:block;left:-7px;width:20px;height:20px;background:#e9e9eb;border-bottom-right-radius:16px;z-index:0}
@@ -528,7 +528,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.15-80';
+const KEY='aitalk.v1',VER='2026.12.15-81';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -977,8 +977,12 @@ function render(){
   const [tn,tst]=typingFor===r.id?anim(r.id+'typ'+r.msgs.length,false):['',''];
   if(typingFor===r.id){const l=r.msgs[r.msgs.length-1],f=!l||l.r!=='a';h+=`<div class="row a typ${f?' first':''}${tn}"${tst}><div class="pf">${f?`<img src="${av(r)}" alt="">`:''}</div><div class="col">${f?`<div class="nm">${esc(r.name)}</div>`:''}<div class="line"><div class="bub"><div class="dots"><i></i><i></i><i></i></div></div></div></div></div>`}
   {const l=r.msgs[r.msgs.length-1];if(l&&l.r==='u'&&typingFor!==r.id){const [sn,sst]=anim(r.id+'sent'+l.ts,seed);h+=`<div class="sent${sn}"${sst}>${l.ts>(r.readAt||0)?'전송됨':'읽음'}</div>`}}
-  log.innerHTML=h+errHtml;toBottom();
+  log.innerHTML=h+errHtml;shrinkBubs();toBottom();
 }
+function shrinkBubs(){if(!$('#chat').classList.contains('ios'))return;
+  for(const b of log.querySelectorAll('.bub:not(.mu):not(.ph):not(.stk)')){if(b.childElementCount||b.offsetHeight<40)continue;const t=b.firstChild;if(!t||t.nodeType!==3)continue;
+    const rg=document.createRange();rg.selectNodeContents(b);let L=1e9,Rt=-1e9;for(const r of rg.getClientRects()){if(r.width<1)continue;L=Math.min(L,r.left);Rt=Math.max(Rt,r.right)}
+    if(Rt>L){const cs=getComputedStyle(b);b.style.width=Math.ceil(Rt-L+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+1)+'px'}}}
 function showErr(msg){errHtml=`<div class="err"><span>${esc(msg)}</span><button id="retry">다시 시도</button></div>`;render()}
 log.addEventListener('click',e=>{if(e.target.id==='retry'){errHtml='';const r=cur();if(r)r.ansTs=0;reply()}const tb=e.target.closest('[data-tr]');if(tb){const r=cur(),m=r&&r.msgs[+tb.dataset.tr];if(m&&m.tr){m.showtr=!m.showtr;render()}}});
 
