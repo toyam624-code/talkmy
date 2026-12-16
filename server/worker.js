@@ -1,0 +1,121 @@
+// AI톡 먼저 연락 서버 (Cloudflare Worker)
+// 필요한 설정: KV 연결 이름 DB, 크론 트리거 */30 * * * *
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS' } });
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ub64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const enc = new TextEncoder();
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length } return o };
+
+async function vapid(env) {
+  let v = await env.DB.get('vapid', 'json');
+  if (!v) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    v = { pub: b64u(await crypto.subtle.exportKey('raw', k.publicKey)), jwk: await crypto.subtle.exportKey('jwk', k.privateKey) };
+    await env.DB.put('vapid', JSON.stringify(v));
+  }
+  return v;
+}
+async function hkdf(salt, ikm, info, bits) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, bits));
+}
+async function webpush(env, sub, data) {
+  const v = await vapid(env), ep = new URL(sub.endpoint);
+  const hd = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), pl = b64u(enc.encode(JSON.stringify({ aud: ep.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'mailto:aitalk@example.com' })));
+  const pk = await crypto.subtle.importKey('jwk', v.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const jwt = hd + '.' + pl + '.' + b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pk, enc.encode(hd + '.' + pl)));
+  const ua = ub64(sub.keys.p256dh), auth = ub64(sub.keys.auth);
+  const as = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', as.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, as.privateKey, 256));
+  const ikm = await hkdf(auth, ecdh, cat(enc.encode('WebPush: info\0'), ua, asPub), 256);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 128);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 96);
+  const ck = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, ck, cat(enc.encode(JSON.stringify(data)), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]);
+  const body = cat(salt, rs, new Uint8Array([65]), asPub, ct);
+  return fetch(sub.endpoint, { method: 'POST', headers: { authorization: `vapid t=${jwt}, k=${v.pub}`, ttl: '86400', urgency: 'high', 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream' }, body });
+}
+
+async function llm(c, sys, msgs, loose) {
+  const p = c.prov, key = c.key, model = c.model, temp = c.temp ?? 1, max = c.max || 1024;
+  if (p === 'gemini') {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })), generationConfig: { temperature: temp, maxOutputTokens: max + 8192 }, ...(loose ? { safetySettings: ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(category => ({ category, threshold: 'BLOCK_NONE' })) } : {}) }) });
+    const j = await r.json(); const cd = j.candidates && j.candidates[0];
+    return cd && cd.content && cd.content.parts ? cd.content.parts.filter(x => !x.thought).map(x => x.text || '').join('') : '';
+  }
+  if (p === 'anthropic') {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model, max_tokens: max, temperature: Math.min(1, temp), system: sys, messages: msgs }) });
+    const j = await r.json(); return (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
+  }
+  const body = { model, messages: [{ role: 'system', content: sys }, ...msgs] };
+  if (p === 'openai') body.max_completion_tokens = max; else { body.max_tokens = max; body.temperature = temp }
+  const r = await fetch(c.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify(body) });
+  const j = await r.json(); return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+}
+
+const ago = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m}분` : m < 1440 ? `${Math.floor(m / 60)}시간` : `${Math.floor(m / 1440)}일` };
+const prev = t => t.split(/\n+/).map(s => s.trim()).filter(Boolean)[0]?.replace(/\[\s*(?:사진|photo)\s*[:：][^\]]*\]/gi, '📷 사진').replace(/\[\s*이모티콘\s*[:：][^\]]*\]/g, '이모티콘').replace(/\[\s*번역\s*[:：][^\]]*\]/g, '').trim() || '새 메시지';
+
+async function tick(env) {
+  const cfg = await env.DB.get('cfg', 'json'); if (!cfg || !cfg.sub || !cfg.conf || !cfg.conf.key) return 'off';
+  const now = Date.now(), tz = cfg.tz ?? 540, loc = new Date(now + tz * 60000), hr = loc.getUTCHours();
+  const when = `${loc.getUTCFullYear()}년 ${loc.getUTCMonth() + 1}월 ${loc.getUTCDate()}일 (${'일월화수목금토'[loc.getUTCDay()]}) ${hr < 12 ? '오전' : '오후'} ${hr % 12 || 12}시 ${loc.getUTCMinutes()}분`;
+  const inbox = (await env.DB.get('inbox', 'json')) || []; let sent = 0;
+  for (const id of cfg.rooms || []) {
+    const r = await env.DB.get('room:' + id, 'json'); if (!r || !r.on) continue;
+    const gap = now - r.last; if (gap < 40 * 60000) continue;
+    const pk = r.pk || 0; if (pk >= 3 || (pk && now - (r.pkAt || 0) < 5 * 3600000)) continue;
+    if (inbox.some(x => x.rid === id)) continue;
+    if (Math.random() > ((hr >= 2 && hr < 8) ? 0.15 : 0.55)) continue;
+    const hint = `(지금은 ${when}이다. 마지막 대화 후 ${ago(gap)} 지났다.${r.lastR === 'u' ? ' 상대가 마지막에 보낸 톡에 네가 아직 답하지 않았다.' : ''}${pk ? ` 너는 이미 먼저 ${pk}번 톡을 보냈는데 상대가 아직 답이 없다.` : ''} 지금 휴대폰을 보다가 ${r.me || '상대'}에게 먼저 톡을 보낼지 캐릭터로서 스스로 정한다. 지금 시간대와 너의 하루 일과, 마지막 대화 분위기를 생각한다. 매번 보낼 필요는 없고, 보낼 이유나 마음이 없으면 정확히 PASS 한 단어만 쓴다. 보낸다면 평소 톡처럼 메시지만 쓴다. 여러 줄이면 각각 따로 보내진다.)`;
+    const msgs = (r.hist || []).slice(-40).map(m => ({ ...m }));
+    if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += '\n' + hint; else msgs.push({ role: 'user', content: hint });
+    while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+    let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { continue }
+    if (!t || /^PASS\b/i.test(t) || t.length < 1) continue;
+    t = t.replace(/\bPASS\b\s*$/i, '').trim(); if (!t) continue;
+    inbox.push({ rid: id, t, ts: now });
+    r.hist = [...(r.hist || []), { role: 'assistant', content: t }].slice(-40); r.last = now; r.lastR = 'a'; r.pk = pk + 1; r.pkAt = now;
+    await env.DB.put('room:' + id, JSON.stringify(r));
+    const res = await webpush(env, cfg.sub, { title: r.name, body: prev(t), rid: id });
+    if (res.status === 404 || res.status === 410) { cfg.sub = null; await env.DB.put('cfg', JSON.stringify(cfg)) }
+    sent++;
+  }
+  if (sent) await env.DB.put('inbox', JSON.stringify(inbox.slice(-50)));
+  return 'sent ' + sent;
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return J({});
+    const u = new URL(req.url);
+    if (!env.DB) return J({ error: 'KV(DB)가 연결되지 않았어요' }, 500);
+    if (u.pathname === '/vapid') return J({ key: (await vapid(env)).pub });
+    if (req.method !== 'POST') return J({ ok: true, app: 'aitalk' });
+    const b = await req.json().catch(() => ({}));
+    let cfg = (await env.DB.get('cfg', 'json')) || {};
+    if (!b.token) return J({ error: 'no token' }, 401);
+    if (!cfg.token) cfg.token = b.token; else if (cfg.token !== b.token) return J({ error: '다른 기기로 이미 연결돼 있어요' }, 403);
+    if (u.pathname === '/conf') {
+      if (b.sub !== undefined) cfg.sub = b.sub; if (b.conf) cfg.conf = b.conf; if (b.tz != null) cfg.tz = b.tz; if (b.rooms) cfg.rooms = b.rooms;
+      await env.DB.put('cfg', JSON.stringify(cfg)); return J({ ok: true });
+    }
+    if (u.pathname === '/room') {
+      const old = await env.DB.get('room:' + b.room.id, 'json');
+      const r = { ...b.room }; if (old && old.last >= r.last) { r.pk = old.pk; r.pkAt = old.pkAt } else { r.pk = 0 }
+      await env.DB.put('room:' + r.id, JSON.stringify(r));
+      if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put('cfg', JSON.stringify(cfg)) }
+      return J({ ok: true });
+    }
+    if (u.pathname === '/inbox') { const ib = (await env.DB.get('inbox', 'json')) || []; if (ib.length) await env.DB.put('inbox', '[]'); return J({ items: ib }) }
+    if (u.pathname === '/test') { if (!cfg.sub) return J({ error: '알림 구독이 없어요' }, 400); const r = await webpush(env, cfg.sub, { title: 'AI톡', body: '알림 연결 성공! 이제 캐릭터가 먼저 톡할 수 있어요.', rid: '' }); return J({ ok: r.ok, status: r.status }) }
+    if (u.pathname === '/tick') return J({ r: await tick(env) });
+    if (u.pathname === '/off') { await env.DB.delete('cfg'); return J({ ok: true }) }
+    return J({ error: 'unknown' }, 404);
+  },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env)) }
+};
