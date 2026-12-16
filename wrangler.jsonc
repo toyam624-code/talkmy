@@ -1,0 +1,9 @@
+{
+  // 깃허브에 올리면 클라우드플레어가 이 설정으로 자동 배포해요
+  "name": "aitalk",
+  "main": "server/worker.js",
+  "compatibility_date": "2025-01-01",
+  "kv_namespaces": [{ "binding": "DB", "id": "c467c4b317334041a9b9d42b7e391b21" }],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true }
+}
