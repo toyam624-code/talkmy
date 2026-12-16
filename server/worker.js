@@ -62,6 +62,7 @@ const clean = l => l.replace(/\[\s*(?:사진|photo)\s*[:：][^\]]*\]/gi, '📷 �
 const lines = (t, name) => t.split(/\n+/).map(x => clean(x.trim().replace(new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'), ''))).filter(Boolean);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function pushLines(env, cfg, r, id, t) {
+  if (r.mute) return;
   const ls = lines(t, r.name).slice(0, 6);
   for (let i = 0; i < ls.length; i++) {
     if (i) await sleep(Math.min(2500, 700 + ls[i].length * 40));
