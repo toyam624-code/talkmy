@@ -61,47 +61,60 @@ const ago = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m}분` 
 const clean = l => l.replace(/\[\s*(?:사진|photo)\s*[:：][^\]]*\]/gi, '📷 사진').replace(/\[\s*이모티콘\s*[:：][^\]]*\]/g, '이모티콘').replace(/\[\s*번역\s*[:：][^\]]*\]/g, '').replace(/^["“](.*)["”]$/, '$1').trim();
 const lines = (t, name) => t.split(/\n+/).map(x => clean(x.trim().replace(new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'), ''))).filter(Boolean);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function pushLines(env, cfg, r, id, t) {
+const KS = uid => ({ cfg: 'c:' + uid, room: id => 'r:' + uid + ':' + id, inbox: 'i:' + uid, jobs: 'j:' + uid });
+const MAXU = 6;
+async function users(env) { return (await env.DB.get('users', 'json')) || [] }
+async function migrate(env) {
+  const old = await env.DB.get('cfg', 'json'); if (!old || !old.token) return;
+  const uid = old.token.slice(0, 16), K = KS(uid), us = await users(env);
+  if (!us.includes(uid)) { us.push(uid); await env.DB.put('users', JSON.stringify(us)) }
+  for (const id of old.rooms || []) { const r = await env.DB.get('room:' + id); if (r) { await env.DB.put(K.room(id), r); await env.DB.delete('room:' + id) } }
+  const ib = await env.DB.get('inbox'); if (ib) { await env.DB.put(K.inbox, ib); await env.DB.delete('inbox') }
+  const jb = await env.DB.get('jobs'); if (jb) { await env.DB.put(K.jobs, jb); await env.DB.delete('jobs') }
+  await env.DB.put(K.cfg, JSON.stringify(old)); await env.DB.delete('cfg');
+}
+async function pushLines(env, U, r, id, t) {
   if (r.mute) return;
   const ls = lines(t, r.name).slice(0, 6);
   for (let i = 0; i < ls.length; i++) {
     if (i) await sleep(Math.min(2500, 700 + ls[i].length * 40));
-    const res = await webpush(env, cfg.sub, { title: r.name, body: ls[i], rid: id, tag: id + '-' + Date.now() + '-' + i });
-    if (res.status === 404 || res.status === 410) { cfg.sub = null; await env.DB.put('cfg', JSON.stringify(cfg)); return }
+    const res = await webpush(env, U.cfg.sub, { title: r.name, body: ls[i], rid: id, tag: id + '-' + Date.now() + '-' + i });
+    if (res.status === 404 || res.status === 410) { U.cfg.sub = null; await env.DB.put(U.K.cfg, JSON.stringify(U.cfg)); return }
   }
 }
-async function addInbox(env, item) { const ib = (await env.DB.get('inbox', 'json')) || []; ib.push(item); await env.DB.put('inbox', JSON.stringify(ib.slice(-50))) }
-async function jobs(env) { return (await env.DB.get('jobs', 'json')) || {} }
-async function answer(env, cfg, r) {
-  const J0 = await jobs(env); const jb = J0[r.id];
+async function addInbox(env, U, item) { const ib = (await env.DB.get(U.K.inbox, 'json')) || []; ib.push(item); await env.DB.put(U.K.inbox, JSON.stringify(ib.slice(-50))) }
+async function jobs(env, U) { return (await env.DB.get(U.K.jobs, 'json')) || {} }
+async function answer(env, U, r) {
+  const J0 = await jobs(env, U); const jb = J0[r.id];
   if (jb && jb.run && Date.now() - jb.run < 90000) return;
-  if (jb) { jb.run = Date.now(); await env.DB.put('jobs', JSON.stringify(J0)) }
-  const done = async () => { const J1 = await jobs(env); delete J1[r.id]; await env.DB.put('jobs', JSON.stringify(J1)) };
+  if (jb) { jb.run = Date.now(); await env.DB.put(U.K.jobs, JSON.stringify(J0)) }
+  const done = async () => { const J1 = await jobs(env, U); delete J1[r.id]; await env.DB.put(U.K.jobs, JSON.stringify(J1)) };
   const msgs = (r.hist || []).slice(-40).map(m => ({ ...m })); while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return done();
-  let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { console.log('reply llm error', e && e.message) }
-  if (!t) { const J2 = await jobs(env); if (J2[r.id]) { J2[r.id].run = 0; J2[r.id].n = (J2[r.id].n || 0) + 1; if (J2[r.id].n > 5) delete J2[r.id]; await env.DB.put('jobs', JSON.stringify(J2)) } return }
+  let t = ''; try { t = (await llm(U.cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { console.log('reply llm error', e && e.message) }
+  if (!t) { const J2 = await jobs(env, U); if (J2[r.id]) { J2[r.id].run = 0; J2[r.id].n = (J2[r.id].n || 0) + 1; if (J2[r.id].n > 5) delete J2[r.id]; await env.DB.put(U.K.jobs, JSON.stringify(J2)) } return }
   await done(); const now = Date.now();
-  await addInbox(env, { rid: r.id, t, ts: now, ans: r.last });
+  await addInbox(env, U, { rid: r.id, t, ts: now, ans: r.last });
   r.hist = [...(r.hist || []), { role: 'assistant', content: t }].slice(-40); r.last = now; r.lastR = 'a'; r.pk = 0;
-  await env.DB.put('room:' + r.id, JSON.stringify(r));
-  await pushLines(env, cfg, r, r.id, t);
+  await env.DB.put(U.K.room(r.id), JSON.stringify(r));
+  await pushLines(env, U, r, r.id, t);
 }
 
-async function tick(env, sched) {
-  const cfg = await env.DB.get('cfg', 'json'); if (!cfg || !cfg.sub || !cfg.conf || !cfg.conf.key) return 'off';
-  const J = await jobs(env);
+async function tickUser(env, uid, sched) {
+  const K = KS(uid), cfg = await env.DB.get(K.cfg, 'json'); if (!cfg || !cfg.sub || !cfg.conf || !cfg.conf.key) return 'off';
+  const U = { uid, K, cfg };
+  const J = await jobs(env, U);
   for (const id of Object.keys(J)) {
     const jb = J[id]; if (jb.run && Date.now() - jb.run < 90000) continue;
-    if (Date.now() - jb.at > 20 * 60000) { delete J[id]; await env.DB.put('jobs', JSON.stringify(J)); continue }
-    const r = await env.DB.get('room:' + id, 'json'); if (r) await answer(env, cfg, r);
+    if (Date.now() - jb.at > 20 * 60000) { delete J[id]; await env.DB.put(K.jobs, JSON.stringify(J)); continue }
+    const r = await env.DB.get(K.room(id), 'json'); if (r) await answer(env, U, r);
   }
   if (sched !== 'force' && Math.floor((sched || Date.now()) / 60000) % 30 !== 0) return 'jobs';
   const now = Date.now(), tz = cfg.tz ?? 540, loc = new Date(now + tz * 60000), hr = loc.getUTCHours();
   const when = `${loc.getUTCFullYear()}년 ${loc.getUTCMonth() + 1}월 ${loc.getUTCDate()}일 (${'일월화수목금토'[loc.getUTCDay()]}) ${hr < 12 ? '오전' : '오후'} ${hr % 12 || 12}시 ${loc.getUTCMinutes()}분`;
   let sent = 0;
   for (const id of cfg.rooms || []) {
-    const r = await env.DB.get('room:' + id, 'json'); if (!r || !r.on) continue;
+    const r = await env.DB.get(K.room(id), 'json'); if (!r || !r.on) continue;
     const gap = now - r.last; if (gap < 40 * 60000) continue;
     const pk = r.pk || 0; if (pk >= 4 || (pk && now - (r.pkAt || 0) < 90 * 60000)) continue;
     if (Math.random() > ((hr >= 2 && hr < 8) ? 0.15 : 0.55)) continue;
@@ -110,17 +123,18 @@ async function tick(env, sched) {
     if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += '\n' + hint; else msgs.push({ role: 'user', content: hint });
     while (msgs.length && msgs[0].role !== 'user') msgs.shift();
     let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { continue }
-    if (!t || /^PASS\b/i.test(t) || t.length < 1) continue;
+    if (!t || /^PASS\b/i.test(t)) continue;
     t = t.replace(/\bPASS\b\s*$/i, '').trim(); if (!t) continue;
-    await addInbox(env, { rid: id, t, ts: now });
+    await addInbox(env, U, { rid: id, t, ts: now });
     r.hist = [...(r.hist || []), { role: 'assistant', content: t }].slice(-40); r.last = now; r.lastR = 'a'; r.pk = pk + 1; r.pkAt = now;
-    await env.DB.put('room:' + id, JSON.stringify(r));
-    await pushLines(env, cfg, r, id, t);
+    await env.DB.put(K.room(id), JSON.stringify(r));
+    await pushLines(env, U, r, id, t);
     if (!cfg.sub) break;
     sent++;
   }
   return 'sent ' + sent;
 }
+async function tick(env, sched) { await migrate(env); const out = []; for (const uid of await users(env)) { try { out.push(await tickUser(env, uid, sched)) } catch (e) { console.log('tick', uid, e && e.message) } } return out.join(',') }
 
 export default {
   async fetch(req, env, ctx) {
@@ -130,32 +144,39 @@ export default {
     if (u.pathname === '/vapid') return J({ key: (await vapid(env)).pub });
     if (req.method !== 'POST') return J({ ok: true, app: 'aitalk' });
     const b = await req.json().catch(() => ({}));
-    let cfg = (await env.DB.get('cfg', 'json')) || {};
-    if (!b.token) return J({ error: 'no token' }, 401);
-    if (!cfg.token) cfg.token = b.token; else if (cfg.token !== b.token) return J({ error: '다른 기기로 이미 연결돼 있어요' }, 403);
+    if (!b.token || String(b.token).length < 16) return J({ error: 'no token' }, 401);
+    await migrate(env);
+    const uid = String(b.token).slice(0, 16), K = KS(uid);
+    let cfg = await env.DB.get(K.cfg, 'json');
+    if (!cfg) {
+      const us = await users(env);
+      if (!us.includes(uid)) { if (us.length >= MAXU) return J({ error: '이 서버는 사용자가 꽉 찼어요' }, 403); us.push(uid); await env.DB.put('users', JSON.stringify(us)) }
+      cfg = { token: b.token };
+    } else if (cfg.token !== b.token) return J({ error: '연결 정보가 맞지 않아요' }, 403);
+    const U = { uid, K, cfg };
     if (u.pathname === '/conf') {
       if (b.sub !== undefined) cfg.sub = b.sub; if (b.conf) cfg.conf = b.conf; if (b.tz != null) cfg.tz = b.tz; if (b.rooms) cfg.rooms = b.rooms;
-      await env.DB.put('cfg', JSON.stringify(cfg)); return J({ ok: true });
+      await env.DB.put(K.cfg, JSON.stringify(cfg)); return J({ ok: true });
     }
     if (u.pathname === '/room') {
-      const old = await env.DB.get('room:' + b.room.id, 'json');
+      const old = await env.DB.get(K.room(b.room.id), 'json');
       const r = { ...b.room }; if (old && old.last >= r.last) { r.pk = old.pk; r.pkAt = old.pkAt } else { r.pk = 0 }
-      await env.DB.put('room:' + r.id, JSON.stringify(r));
-      if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put('cfg', JSON.stringify(cfg)) }
+      await env.DB.put(K.room(r.id), JSON.stringify(r));
+      if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put(K.cfg, JSON.stringify(cfg)) }
       return J({ ok: true });
     }
     if (u.pathname === '/reply') {
       if (!cfg.sub || !cfg.conf) return J({ error: '알림이 꺼져 있어요' }, 400);
-      const r = { ...b.room, pk: 0 }; await env.DB.put('room:' + r.id, JSON.stringify(r));
-      if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put('cfg', JSON.stringify(cfg)) }
-      const J0 = await jobs(env); J0[r.id] = { at: Date.now(), run: 0 }; await env.DB.put('jobs', JSON.stringify(J0));
-      ctx.waitUntil((async () => { await sleep(800 + Math.random() * 1200); await answer(env, cfg, r) })());
+      const r = { ...b.room, pk: 0 }; await env.DB.put(K.room(r.id), JSON.stringify(r));
+      if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put(K.cfg, JSON.stringify(cfg)) }
+      const J0 = await jobs(env, U); J0[r.id] = { at: Date.now(), run: 0 }; await env.DB.put(K.jobs, JSON.stringify(J0));
+      ctx.waitUntil((async () => { await sleep(800 + Math.random() * 1200); await answer(env, U, r) })());
       return J({ ok: true });
     }
-    if (u.pathname === '/inbox') { const ib = (await env.DB.get('inbox', 'json')) || []; if (ib.length) await env.DB.put('inbox', '[]'); return J({ items: ib }) }
+    if (u.pathname === '/inbox') { const ib = (await env.DB.get(K.inbox, 'json')) || []; if (ib.length) await env.DB.put(K.inbox, '[]'); return J({ items: ib }) }
     if (u.pathname === '/test') { if (!cfg.sub) return J({ error: '알림 구독이 없어요' }, 400); const r = await webpush(env, cfg.sub, { title: 'AI톡', body: '알림 연결 성공! 이제 캐릭터가 먼저 톡할 수 있어요.', rid: '', tag: 'test' }); return J({ ok: r.ok, status: r.status }) }
-    if (u.pathname === '/tick') return J({ r: await tick(env, 'force') });
-    if (u.pathname === '/off') { await env.DB.delete('cfg'); return J({ ok: true }) }
+    if (u.pathname === '/tick') return J({ r: await tickUser(env, uid, 'force') });
+    if (u.pathname === '/off') { await env.DB.delete(K.cfg); const us = (await users(env)).filter(x => x !== uid); await env.DB.put('users', JSON.stringify(us)); return J({ ok: true }) }
     return J({ error: 'unknown' }, 404);
   },
   async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env, ev.scheduledTime)) }
