@@ -583,7 +583,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.16-99';
+const KEY='aitalk.v1',VER='2026.12.16-100';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -773,8 +773,9 @@ function bubCSS(sel,src,d,pt,pad,sc){
 ${sel}::before{content:''!important;display:block!important;position:absolute;inset:0!important;left:0!important;right:0!important;width:auto!important;height:auto!important;clip-path:none!important;background:none!important;z-index:-1;border-style:solid;border-width:${T/sc}px ${R/sc}px ${B/sc}px ${L/sc}px;border-image:url("${src}") ${T} ${R} ${B} ${L} fill / ${T/sc}px ${R/sc}px ${B/sc}px ${L/sc}px stretch}`;
 }
 const UBC={blue:{n:'파랑',b:'#4ba3f6',s:'#2f7ff6',t:'#fff'},deep:{n:'진한 파랑',b:'#2459e3',s:'#1c4fd8',t:'#fff'},lpink:{n:'연한 핑크',b:'#ffc4da',s:'#ff9cc2',t:'#3b1f2b'},pink:{n:'핑크',b:'#ff5fa2',s:'#ff4f97',t:'#fff'},yellow:{n:'노랑',b:'#ffd84a',s:'#f5c400',t:'#2b2410'},green:{n:'초록',b:'#34c759',s:'#28b84c',t:'#fff'},purple:{n:'보라',b:'#a06cf0',s:'#8d55ea',t:'#fff'},black:{n:'검정',b:'#1c1c1e',s:'#1c1c1e',t:'#fff'}};
+function applyBub(r){const c=UBC[(r&&r.bubColor)||S.set.bubColor]||UBC.blue,ch=$('#chat').style;ch.setProperty('--ub',c.b);ch.setProperty('--sb',c.s);ch.setProperty('--ut',c.t)}
 function applyTheme(){
-  {const c=UBC[S.set.bubColor]||UBC.blue,ch=$('#chat').style;ch.setProperty('--ub',c.b);ch.setProperty('--sb',c.s);ch.setProperty('--ut',c.t)}
+  applyBub(typeof cur==='function'?cur():null);
   const ios=S.set.chatStyle==='ios';
   $('#chat').classList.toggle('ios',ios);$('#list').classList.toggle('ios',ios);grow();try{if(tab==='frd')renderFriends()}catch(_){}
   const t=ios?null:THEMES.find(x=>x.id===S.set.theme),el=$('#thm');
@@ -859,7 +860,7 @@ function dInfo(r){
   return{past:false,n:-diff,st,text:`${lb?lb+' ':''}D-${-diff}`};
 }
 function iniAv(n){const c=[...(n||'?').trim()][0]||'?';return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7b0c8"/><stop offset="1" stop-color="#858da9"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="-apple-system,'Apple SD Gothic Neo',sans-serif" font-weight="700" font-size="46" fill="#fff">${c.replace(/[<&"]/g,'')}</text></svg>`)}
-function setHead(r){$('#cName').textContent=r.name;$('#cAv').src=r.img?r.img:(S.set.chatStyle==='ios'?iniAv(r.name):av(r));const d=dInfo(r),b=$('#cDday');if(d){b.innerHTML=HEART+esc(d.text);b.hidden=false}else b.hidden=true}
+function setHead(r){applyBub(r);$('#cName').textContent=r.name;$('#cAv').src=r.img?r.img:(S.set.chatStyle==='ios'?iniAv(r.name):av(r));const d=dInfo(r),b=$('#cDday');if(d){b.innerHTML=HEART+esc(d.text);b.hidden=false}else b.hidden=true}
 function miles(st,t){const ms=[];for(let k=1;k<=100;k++)ms.push({nm:`${k*100}일`,dt:new Date(st.getFullYear(),st.getMonth(),st.getDate()+k*100-1)});for(let y=1;y<=50;y++)ms.push({nm:`${y}주년`,dt:new Date(st.getFullYear()+y,st.getMonth(),st.getDate())});return ms.filter(m=>m.dt>=t).sort((a,b)=>a.dt-b.dt)}
 function nextOcc(e,t){const d=pd(e.date);if(!e.yearly)return d;let n=new Date(t.getFullYear(),d.getMonth(),d.getDate());if(n<t)n=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());return n}
 const dLab=g=>g===0?'<em class="today">오늘</em>':`<em>${g>0?'D-'+g:'D+'+(-g)}</em>`;
@@ -1481,10 +1482,12 @@ function openInfo(){const r=cur();if(!r)return;const el=$('#info'),img=r.img||in
   <div class="ihd"><img src="${esc(img)}" alt=""><h2>${esc(r.name)}</h2>${d?`<p>${esc(d.text)}</p>`:''}</div>
   <div class="iact"><button data-a="album" aria-label="사진"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-5-4-8 8"/></svg></button><button data-a="dd" aria-label="디데이"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button data-a="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <div class="grp">${T('mute',r.mute,'알림 가리기','새 톡이 와도 알림을 띄우지 않아요')}${T('poke',r.poke!==false,'먼저 연락하기','캐릭터가 알아서 먼저 톡을 보내요')}${T('trans',r.trans,'언어 병기',r.trans?`${esc(r.transLang||'영어')} + 한국어 번역`:'')}</div>
+  <div class="grp"><div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:14px 18px 16px 20px"><span>내 말풍선 색</span><div class="sw" id="iBub" style="margin:0">${Object.entries(UBC).map(([k,c])=>`<button data-c="${k}" class="${((r.bubColor||S.set.bubColor||'blue')===k)?'on':''}" aria-label="${c.n}"><i style="background:${c.b}"></i></button>`).join('')}</div></div></div>
   <div class="grp"><button class="row lnk" data-a="edit">캐릭터 설정 편집</button><button class="row lnk" data-a="menu">대화방 메뉴 열기</button></div>
   <div class="pad"></div>`;
   el.classList.add('on');history.pushState({info:1},'');
-  el.onclick=e=>{const b=e.target.closest('[data-a],[data-t]');if(!b)return;
+  el.onclick=e=>{const sw=e.target.closest('[data-c]');if(sw){r.bubColor=sw.dataset.c;save();applyBub(r);el.querySelectorAll('#iBub button').forEach(x=>x.classList.toggle('on',x===sw));return}
+    const b=e.target.closest('[data-a],[data-t]');if(!b)return;
     if(b.dataset.t){const k=b.dataset.t;if(k==='mute')r.mute=!r.mute;else if(k==='poke')r.poke=r.poke===false;else if(k==='trans'){r.trans=!r.trans;if(r.trans&&!r.transLang)r.transLang='영어'}
       b.querySelector('.tg').classList.toggle('on',k==='poke'?r.poke!==false:!!r[k]);save();if(k==='trans'){const sm=b.querySelector('small');if(sm)sm.textContent=r.trans?`${r.transLang} + 한국어 번역`:'';else if(r.trans)b.firstElementChild.insertAdjacentHTML('beforeend',`<small>${esc(r.transLang)} + 한국어 번역</small>`)}return}
     const a=b.dataset.a;if(a==='back')return history.back();
@@ -1634,7 +1637,7 @@ function perSheet(p){
 }
 function setSheet(pg){
   const st=S.set;
-  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="per"><i class="ci">👤</i><div class="tx"><span><b>페르소나</b><small>${(S.personas||[]).length?esc(S.personas.map(x=>x.name).join(", ")):"아직 없음"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>말풍선 색, 글꼴, 글자 크기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="push"><i class="ci">🔔</i><div class="tx"><span><b>먼저 연락 알림</b><small>${st.push&&st.push.on?"켜짐":"앱을 닫아도 캐릭터가 먼저 톡해요"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
+  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="per"><i class="ci">👤</i><div class="tx"><span><b>페르소나</b><small>${(S.personas||[]).length?esc(S.personas.map(x=>x.name).join(", ")):"아직 없음"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>글꼴, 글자 크기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="push"><i class="ci">🔔</i><div class="tx"><span><b>먼저 연락 알림</b><small>${st.push&&st.push.on?"켜짐":"앱을 닫아도 캐릭터가 먼저 톡해요"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
   <label class="f"><span>AI 종류</span><select id="sProv">${Object.entries(PROV).map(([k,v])=>`<option value="${k}"${k===st.prov?' selected':''}>${v.label}</option>`).join('')}</select></label>
   <label class="f"><span>API 키</span><input id="sKey" type="password" autocomplete="off" spellcheck="false"><small>키는 이 기기의 브라우저에만 저장되고, 선택한 AI 회사로만 전송돼요.</small></label>
   <label class="f"><span>모델</span><input id="sModel" spellcheck="false" autocapitalize="off"><small id="sMHint"></small></label>
@@ -1655,7 +1658,6 @@ function setSheet(pg){
   <label class="f"><span>수위 지침 (직접 입력)</span><textarea id="sNsfw" style="min-height:120px" placeholder="수위 단계를 2 이상으로 둔 채팅방에서만 적용돼요. 원하는 묘사 방식을 자유롭게 적으세요.">${esc(st.nsfwRule||'')}</textarea><small>글 안에 {{char}}라고 쓰면 캐릭터 이름, {{user}}라고 쓰면 내 이름으로 자동으로 바뀌어요.</small></label>
   <button class="ok sOk">저장</button>
 </div><div class="sp" data-p="look"><h3><button class="bk" aria-label="뒤로">‹</button><span>화면</span><button class="x">닫기</button></h3>
-  <div class="f" id="sBubW"><span>내 말풍선 색</span><div class="sw" id="sBub"></div></div>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label class="f"><span>글꼴</span><select id="sFont"><option value="pre">프리텐다드 (기본)</option><option value="sys">내 폰 기본 글꼴</option></select></label>
     <label class="f"><span>말풍선 글자 크기</span><select id="sFz"><option value="0.9">작게</option><option value="1">보통</option><option value="1.1">크게</option><option value="1.2">아주 크게</option></select></label>
@@ -1727,8 +1729,6 @@ function setSheet(pg){
       try{const url=URL.createObjectURL(await naiGen(naiVals(),q('#nTest').value));out.innerHTML=`성공! ${((Date.now()-t0)/1000).toFixed(1)}초 걸렸어요.<img src="${url}" alt="">`}
       catch(e){out.className='nres bad';out.textContent=e.message}
       b.disabled=false};
-    const drawSw=()=>{q('#sBub').innerHTML=Object.entries(UBC).map(([k,c])=>`<button data-c="${k}" class="${(st.bubColor||'blue')===k?'on':''}" aria-label="${c.n}"><i style="background:${c.b}"></i></button>`).join('')};drawSw();
-  q('#sBub').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;st.bubColor=b.dataset.c;save();applyTheme();drawSw()};
   {const stx=t=>{q('#puSt').textContent=t};
    q('#puOn').onclick=async()=>{const url=q('#puUrl').value.trim().replace(/\/+$/,'');if(!/^https:\/\//.test(url))return stx('서버 주소를 https://… 형태로 넣어 주세요');
      try{stx('연결 중…');await pushEnable(url);stx('✅ 연결됨');q('#puOn').textContent='다시 연결하기'}catch(e){stx('❌ '+e.message)}};
