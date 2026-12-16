@@ -82,7 +82,7 @@ async function pushLines(env, U, r, id, t) {
     if (res.status === 404 || res.status === 410) { U.cfg.sub = null; await env.DB.put(U.K.cfg, JSON.stringify(U.cfg)); return }
   }
 }
-async function addInbox(env, U, item) { const ib = (await env.DB.get(U.K.inbox, 'json')) || []; ib.push(item); await env.DB.put(U.K.inbox, JSON.stringify(ib.slice(-50))) }
+async function addInbox(env, U, item) { item.id = item.rid + '-' + item.ts + '-' + Math.random().toString(36).slice(2, 7); const ib = (await env.DB.get(U.K.inbox, 'json')) || []; ib.push(item); await env.DB.put(U.K.inbox, JSON.stringify(ib.slice(-50))) }
 async function jobs(env, U) { return (await env.DB.get(U.K.jobs, 'json')) || {} }
 async function answer(env, U, r) {
   const J0 = await jobs(env, U); const jb = J0[r.id];
