@@ -583,7 +583,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.16-97';
+const KEY='aitalk.v1',VER='2026.12.16-98';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -691,7 +691,7 @@ let PEND=null,S=load(),curId=null,typingFor=null,busy=false,pend=false,timer=nul
 for(const r of S.rooms||[])for(const m of r.msgs||[])if(m.gen==='wait'){delete m.stg;if(m.img)delete m.gen;else{m.gen='fail';m.err='만드는 중에 앱이 닫혔어요'}}
 
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return fix(d)}
-function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];d.personas=Array.isArray(d.personas)?d.personas:[];if(d.set.rule&&!d.set.rule.includes('반복하지 않는다'))d.set.rule=d.set.rule.trim()+'\n'+RULE_ADD;return d}
+function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.chatStyle='ios';d.set.theme='';d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];d.personas=Array.isArray(d.personas)?d.personas:[];if(d.set.rule&&!d.set.rule.includes('반복하지 않는다'))d.set.rule=d.set.rule.trim()+'\n'+RULE_ADD;return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 꽉 찼어요. 백업 후 대화를 정리해 주세요')}if(typeof pushSoon==='function')pushSoon()}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1634,7 +1634,7 @@ function perSheet(p){
 }
 function setSheet(pg){
   const st=S.set;
-  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="per"><i class="ci">👤</i><div class="tx"><span><b>페르소나</b><small>${(S.personas||[]).length?esc(S.personas.map(x=>x.name).join(", ")):"아직 없음"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>글꼴, 글자 크기, 채팅 테마</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="push"><i class="ci">🔔</i><div class="tx"><span><b>먼저 연락 알림</b><small>${st.push&&st.push.on?"켜짐":"앱을 닫아도 캐릭터가 먼저 톡해요"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
+  sheet(`<div class="sp on" data-p="menu"><h3><span>설정</span><button class="x">닫기</button></h3><div class="grp sg"><button class="li" data-go="ai"><i class="ci">🤖</i><div class="tx"><span><b>AI 연결</b><small>${esc(PROV[st.prov].label)} · ${esc(st.models[st.prov]||PROV[st.prov].model||"")}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="per"><i class="ci">👤</i><div class="tx"><span><b>페르소나</b><small>${(S.personas||[]).length?esc(S.personas.map(x=>x.name).join(", ")):"아직 없음"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="chat"><i class="ci">💬</i><div class="tx"><span><b>대화</b><small>내 이름, 기억할 말풍선 수, 채팅 규칙</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="look"><i class="ci">🎨</i><div class="tx"><span><b>화면</b><small>말풍선 색, 글꼴, 글자 크기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="nai"><i class="ci">📷</i><div class="tx"><span><b>NAI 이미지</b><small>${st.nai.token?(st.nai.auto!==false?"자동 생성 켜짐":"자동 생성 꺼짐"):"연결 안 됨"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="push"><i class="ci">🔔</i><div class="tx"><span><b>먼저 연락 알림</b><small>${st.push&&st.push.on?"켜짐":"앱을 닫아도 캐릭터가 먼저 톡해요"}</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button><button class="li" data-go="bak"><i class="ci">💾</i><div class="tx"><span><b>백업</b><small>대화 백업 받기, 불러오기</small></span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></div></button></div><p class="tip" style="text-align:center">앱 버전 ${VER}</p></div><div class="sp" data-p="ai"><h3><button class="bk" aria-label="뒤로">‹</button><span>AI 연결</span><button class="x">닫기</button></h3>
   <label class="f"><span>AI 종류</span><select id="sProv">${Object.entries(PROV).map(([k,v])=>`<option value="${k}"${k===st.prov?' selected':''}>${v.label}</option>`).join('')}</select></label>
   <label class="f"><span>API 키</span><input id="sKey" type="password" autocomplete="off" spellcheck="false"><small>키는 이 기기의 브라우저에만 저장되고, 선택한 AI 회사로만 전송돼요.</small></label>
   <label class="f"><span>모델</span><input id="sModel" spellcheck="false" autocapitalize="off"><small id="sMHint"></small></label>
@@ -1655,16 +1655,12 @@ function setSheet(pg){
   <label class="f"><span>수위 지침 (직접 입력)</span><textarea id="sNsfw" style="min-height:120px" placeholder="수위 단계를 2 이상으로 둔 채팅방에서만 적용돼요. 원하는 묘사 방식을 자유롭게 적으세요.">${esc(st.nsfwRule||'')}</textarea><small>글 안에 {{char}}라고 쓰면 캐릭터 이름, {{user}}라고 쓰면 내 이름으로 자동으로 바뀌어요.</small></label>
   <button class="ok sOk">저장</button>
 </div><div class="sp" data-p="look"><h3><button class="bk" aria-label="뒤로">‹</button><span>화면</span><button class="x">닫기</button></h3>
-  <label class="f"><span>채팅 스타일</span><select id="sStyle"><option value="kakao">카카오톡</option><option value="ios">아이폰 메시지</option></select><small>아이폰 메시지 스타일은 테마 대신 적용돼요.</small></label>
-  <div class="f" id="sBubW"><span>내 말풍선 색 (아이폰 스타일)</span><div class="sw" id="sBub"></div></div>
+  <div class="f" id="sBubW"><span>내 말풍선 색</span><div class="sw" id="sBub"></div></div>
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label class="f"><span>글꼴</span><select id="sFont"><option value="pre">프리텐다드 (기본)</option><option value="sys">내 폰 기본 글꼴</option></select></label>
     <label class="f"><span>말풍선 글자 크기</span><select id="sFz"><option value="0.9">작게</option><option value="1">보통</option><option value="1.1">크게</option><option value="1.2">아주 크게</option></select></label>
   </div>
   <p class="tip">내 폰 기본 글꼴: 아이폰은 애플 기본 글꼴, 갤럭시는 휴대폰에 설정해 둔 글꼴로 보여요. 고르면 바로 적용돼요.</p>
-  <div class="f"><span>채팅 테마</span><small style="margin-top:0">카카오톡 테마 파일(.ktheme)을 넣으면 배경, 말풍선, 색이 바뀌어요. 누르면 바로 적용돼요.</small></div>
-  <div class="tgrid" id="tGrid"></div>
-  <input type="file" id="tFile" hidden>
 </div><div class="sp" data-p="nai"><h3><button class="bk" aria-label="뒤로">‹</button><span>NAI 이미지</span><button class="x">닫기</button></h3>
   <p class="tip" style="margin-top:0">캐릭터가 보내는 사진을 그림 생성 AI(NovelAI)로 만들어요. 쓰려면 NovelAI 계정이 있어야 하고, 아래에 접속 키와 그림 정보를 넣어요.</p>
   <label class="chk"><input type="checkbox" id="nAuto">캐릭터가 보내는 사진을 자동으로 만들기</label>
@@ -1731,23 +1727,14 @@ function setSheet(pg){
       try{const url=URL.createObjectURL(await naiGen(naiVals(),q('#nTest').value));out.innerHTML=`성공! ${((Date.now()-t0)/1000).toFixed(1)}초 걸렸어요.<img src="${url}" alt="">`}
       catch(e){out.className='nres bad';out.textContent=e.message}
       b.disabled=false};
-    const drawT=()=>{q('#tGrid').innerHTML=`<button class="tc${!S.set.theme?' on':''}" data-t=""><img src="${esc(DEF_AV)}" alt="">기본</button>`+THEMES.map(t=>`<button class="tc${S.set.theme===t.id?' on':''}" data-t="${t.id}"><img src="${t.i.icon||t.i.prof||t.i.chat||DEF_AV}" alt="">${esc(t.name)}<span class="tdel" data-d="${t.id}" aria-label="삭제">×</span></button>`).join('')+`<button class="tc" data-add="1"><span class="ti">+</span>테마 추가</button>`};
-    drawT();
-    q('#tGrid').onclick=async e=>{
-      const d=e.target.closest('[data-d]');if(d){e.stopPropagation();const t=THEMES.find(x=>x.id===d.dataset.d);if(t&&confirm(`'${t.name}' 테마를 지울까요?`)){await idb.del(t.id).catch(()=>{});THEMES=THEMES.filter(x=>x!==t);if(S.set.theme===t.id){S.set.theme='';save()}applyTheme();drawT()}return}
-      const b=e.target.closest('.tc');if(!b)return;
-      if(b.dataset.add)return q('#tFile').click();
-      S.set.theme=b.dataset.t;save();applyTheme();drawT();toast('테마를 적용했어요');
-    };
-    q('#tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('테마를 불러오는 중…');try{const t=await importTheme(f);S.set.theme=t.id;save();applyTheme();drawT();renderList();toast(`'${t.name}' 테마를 적용했어요`)}catch(err){toast(err.message||'테마를 읽을 수 없어요')}};
-    const drawSw=()=>{q('#sBubW').hidden=(st.chatStyle||'kakao')!=='ios';q('#sBub').innerHTML=Object.entries(UBC).map(([k,c])=>`<button data-c="${k}" class="${(st.bubColor||'blue')===k?'on':''}" aria-label="${c.n}"><i style="background:${c.b}"></i></button>`).join('')};drawSw();
+    const drawSw=()=>{q('#sBub').innerHTML=Object.entries(UBC).map(([k,c])=>`<button data-c="${k}" class="${(st.bubColor||'blue')===k?'on':''}" aria-label="${c.n}"><i style="background:${c.b}"></i></button>`).join('')};drawSw();
   q('#sBub').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;st.bubColor=b.dataset.c;save();applyTheme();drawSw()};
   {const stx=t=>{q('#puSt').textContent=t};
    q('#puOn').onclick=async()=>{const url=q('#puUrl').value.trim().replace(/\/+$/,'');if(!/^https:\/\//.test(url))return stx('서버 주소를 https://… 형태로 넣어 주세요');
      try{stx('연결 중…');await pushEnable(url);stx('✅ 연결됨');q('#puOn').textContent='다시 연결하기'}catch(e){stx('❌ '+e.message)}};
    q('#puTest').onclick=async()=>{try{stx('보내는 중…');const j=await pushApi('/test',{});stx(j.ok?'✅ 테스트 알림을 보냈어요':'❌ 보내지 못했어요 ('+(j.error||j.status)+')')}catch(e){stx('❌ '+e.message)}};
    q('#puOff').onclick=async()=>{try{await pushApi('/off',{})}catch(_){}if(st.push){st.push.on=false;delete st.push.sig;save()}stx('꺼짐');q('#puOn').textContent='알림 켜기'};}
-  q('#sStyle').value=st.chatStyle||'kakao';q('#sStyle').onchange=()=>{st.chatStyle=q('#sStyle').value;save();applyTheme();drawSw();if(curId)render()};
+  
     q('#sFont').value=st.font||'pre';q('#sFz').value=String(st.fz||1);
     q('#sFont').onchange=()=>{st.font=q('#sFont').value;save();applyFont()};
     q('#sFz').onchange=()=>{st.fz=+q('#sFz').value;save();applyFont();if(curId)render()};
