@@ -583,7 +583,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.16-92';
+const KEY='aitalk.v1',VER='2026.12.16-93';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -725,7 +725,7 @@ applyFont();
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const q=indexedDB.open('aitalk',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('themes'))d.createObjectStore('themes',{keyPath:'id'});if(!d.objectStoreNames.contains('imgs'))d.createObjectStore('imgs')};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
   const tx=(st,m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction(st,m),r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
   return{all:()=>tx('themes','readonly',s=>s.getAll()),put:v=>tx('themes','readwrite',s=>s.put(v)),del:id=>tx('themes','readwrite',s=>s.delete(id)),
-    iget:k=>tx('imgs','readonly',s=>s.get(k)),iput:(k,b)=>tx('imgs','readwrite',s=>s.put(b,k)),idel:k=>tx('imgs','readwrite',s=>s.delete(k))}})();
+    iget:k=>tx('imgs','readonly',s=>s.get(k)),iput:(k,b)=>tx('imgs','readwrite',s=>s.put(b,k)),ikeys:()=>tx('imgs','readonly',s=>s.getAllKeys()),idel:k=>tx('imgs','readwrite',s=>s.delete(k))}})();
 let THEMES=[];
 function loadScript(src){return new Promise((res,rej)=>{if(window.JSZip)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('압축 해제 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'));document.head.appendChild(s)})}
 function parseCSS(t){t=t.replace(/\/\*[\s\S]*?\*\//g,'');const o={};let m;const re=/([\w-]+)\s*\{([^}]*)\}/g;while(m=re.exec(t)){const b=o[m[1]]={};let n;const pr=/([\w-]+)\s*:\s*([^;]*);/g;while(n=pr.exec(m[2]))b[n[1].trim()]=n[2].trim()}return o}
@@ -1704,6 +1704,7 @@ function setSheet(pg){
   <p class="tip">· 채팅방 설정에서 '먼저 말 걸기'가 켜진 방만 보내요.<br>· 서버는 30분마다 깨어나서, 대화가 40분 넘게 멈춘 방의 캐릭터에게 지금 연락할지 물어봐요. 보낼지 말지와 내용은 캐릭터가 정해요.<br>· 답이 없으면 최대 3번까지, 5시간 간격을 두고 보내요.<br>· 이 기능을 켜면 API 키와 채팅방 설정·최근 대화가 내 서버에 저장돼요.<br>· 아이폰은 홈 화면에 추가한 앱에서 켜야 해요.</p>
 </div><div class="sp" data-p="bak"><h3><button class="bk" aria-label="뒤로">‹</button><span>백업</span><button class="x">닫기</button></h3>
   <button class="sub" id="sExp">대화 백업 파일 받기</button>
+  <p class="tip" style="margin:4px 0 8px">채팅방, 캐릭터, 디데이, 페르소나, 설정, 사진, 테마가 다 들어가요. API 키는 안전을 위해 빠지니까 불러온 뒤 다시 넣어 주세요.</p>
   <label class="sub" style="display:block;text-align:center;cursor:pointer">백업 파일 불러오기<input type="file" accept=".json,application/json" id="sImp" hidden></label>
   <p class="tip">백업 파일에는 API 키가 들어가지 않아요.</p></div>`,s=>{
     const go=id=>{s.querySelectorAll('.sp').forEach(x=>x.classList.toggle('on',x.dataset.p===id));s.scrollTop=0};
@@ -1750,8 +1751,17 @@ function setSheet(pg){
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
     const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,extra:q('#nExtra').value.trim(),tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE,nsfwRule:q('#sNsfw').value});save();closeSheet();toast('저장했어요')};
     s.querySelectorAll('.sOk').forEach(b=>b.onclick=doSave);
-    q('#sExp').onclick=()=>{const d=JSON.parse(JSON.stringify(S));d.set.keys={};const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
-    q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=fix(JSON.parse(fr.result));if(!confirm(`채팅방 ${d.rooms.length}개를 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;d.set.keys=S.set.keys;S=d;save();closeSheet();renderList();toast('불러왔어요')}catch(_){toast('백업 파일이 올바르지 않아요')}};fr.readAsText(f)};
+    const b2u=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+    const ser=async v=>v instanceof Blob?{__blob:await b2u(v)}:Array.isArray(v)?Promise.all(v.map(ser)):v&&typeof v==='object'?Object.fromEntries(await Promise.all(Object.entries(v).map(async([k,x])=>[k,await ser(x)]))):v;
+    const des=async v=>v&&typeof v==='object'&&v.__blob?await (await fetch(v.__blob)).blob():Array.isArray(v)?Promise.all(v.map(des)):v&&typeof v==='object'?Object.fromEntries(await Promise.all(Object.entries(v).map(async([k,x])=>[k,await des(x)]))):v;
+    q('#sExp').onclick=async()=>{toast('백업 만드는 중…');const d=JSON.parse(JSON.stringify(S));d.set.keys={};
+      try{const ks=await idb.ikeys(),im={};for(const k of ks){const b=await idb.iget(k);if(b)im[k]=await b2u(b)}d.__imgs=im;d.__themes=await ser(await idb.all())}catch(e){console.warn(e)}
+      const a=document.createElement('a');const n=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`aitalk-backup-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+    q('#sImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{let raw;try{raw=JSON.parse(fr.result)}catch(_){return toast('백업 파일이 올바르지 않아요')}
+      const im=raw.__imgs||{},th=raw.__themes||[];delete raw.__imgs;delete raw.__themes;let d;try{d=fix(raw)}catch(_){return toast('백업 파일이 올바르지 않아요')}
+      if(!confirm(`채팅방 ${d.rooms.length}개${Object.keys(im).length?`, 사진 ${Object.keys(im).length}장`:''}을 불러올까요? 지금 대화는 백업 내용으로 바뀌어요.`))return;
+      toast('불러오는 중…');try{for(const[k,u]of Object.entries(im))await idb.iput(k,await (await fetch(u)).blob());for(const t of await des(th))await idb.put(t);THEMES=await idb.all()}catch(e){console.warn(e)}
+      d.set.keys=S.set.keys;if(d.set.push){d.set.push.on=false;delete d.set.push.sig}S=d;save();closeSheet();renderList();applyTheme();toast('불러왔어요')};fr.readAsText(f)};
   });
 }
 
