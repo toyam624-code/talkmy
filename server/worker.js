@@ -71,19 +71,32 @@ async function pushLines(env, cfg, r, id, t) {
   }
 }
 async function addInbox(env, item) { const ib = (await env.DB.get('inbox', 'json')) || []; ib.push(item); await env.DB.put('inbox', JSON.stringify(ib.slice(-50))) }
+async function jobs(env) { return (await env.DB.get('jobs', 'json')) || {} }
 async function answer(env, cfg, r) {
+  const J0 = await jobs(env); const jb = J0[r.id];
+  if (jb && jb.run && Date.now() - jb.run < 90000) return;
+  if (jb) { jb.run = Date.now(); await env.DB.put('jobs', JSON.stringify(J0)) }
+  const done = async () => { const J1 = await jobs(env); delete J1[r.id]; await env.DB.put('jobs', JSON.stringify(J1)) };
   const msgs = (r.hist || []).slice(-40).map(m => ({ ...m })); while (msgs.length && msgs[0].role !== 'user') msgs.shift();
-  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return;
-  let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { return }
-  if (!t) return; const now = Date.now();
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return done();
+  let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { console.log('reply llm error', e && e.message) }
+  if (!t) { const J2 = await jobs(env); if (J2[r.id]) { J2[r.id].run = 0; J2[r.id].n = (J2[r.id].n || 0) + 1; if (J2[r.id].n > 5) delete J2[r.id]; await env.DB.put('jobs', JSON.stringify(J2)) } return }
+  await done(); const now = Date.now();
   await addInbox(env, { rid: r.id, t, ts: now, ans: r.last });
   r.hist = [...(r.hist || []), { role: 'assistant', content: t }].slice(-40); r.last = now; r.lastR = 'a'; r.pk = 0;
   await env.DB.put('room:' + r.id, JSON.stringify(r));
   await pushLines(env, cfg, r, r.id, t);
 }
 
-async function tick(env) {
+async function tick(env, sched) {
   const cfg = await env.DB.get('cfg', 'json'); if (!cfg || !cfg.sub || !cfg.conf || !cfg.conf.key) return 'off';
+  const J = await jobs(env);
+  for (const id of Object.keys(J)) {
+    const jb = J[id]; if (jb.run && Date.now() - jb.run < 90000) continue;
+    if (Date.now() - jb.at > 20 * 60000) { delete J[id]; await env.DB.put('jobs', JSON.stringify(J)); continue }
+    const r = await env.DB.get('room:' + id, 'json'); if (r) await answer(env, cfg, r);
+  }
+  if (sched !== 'force' && Math.floor((sched || Date.now()) / 60000) % 30 !== 0) return 'jobs';
   const now = Date.now(), tz = cfg.tz ?? 540, loc = new Date(now + tz * 60000), hr = loc.getUTCHours();
   const when = `${loc.getUTCFullYear()}년 ${loc.getUTCMonth() + 1}월 ${loc.getUTCDate()}일 (${'일월화수목금토'[loc.getUTCDay()]}) ${hr < 12 ? '오전' : '오후'} ${hr % 12 || 12}시 ${loc.getUTCMinutes()}분`;
   let sent = 0;
@@ -135,14 +148,15 @@ export default {
       if (!cfg.sub || !cfg.conf) return J({ error: '알림이 꺼져 있어요' }, 400);
       const r = { ...b.room, pk: 0 }; await env.DB.put('room:' + r.id, JSON.stringify(r));
       if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put('cfg', JSON.stringify(cfg)) }
-      ctx.waitUntil((async () => { await sleep(1500 + Math.random() * 2500); await answer(env, cfg, r) })());
+      const J0 = await jobs(env); J0[r.id] = { at: Date.now(), run: 0 }; await env.DB.put('jobs', JSON.stringify(J0));
+      ctx.waitUntil((async () => { await sleep(800 + Math.random() * 1200); await answer(env, cfg, r) })());
       return J({ ok: true });
     }
     if (u.pathname === '/inbox') { const ib = (await env.DB.get('inbox', 'json')) || []; if (ib.length) await env.DB.put('inbox', '[]'); return J({ items: ib }) }
     if (u.pathname === '/test') { if (!cfg.sub) return J({ error: '알림 구독이 없어요' }, 400); const r = await webpush(env, cfg.sub, { title: 'AI톡', body: '알림 연결 성공! 이제 캐릭터가 먼저 톡할 수 있어요.', rid: '', tag: 'test' }); return J({ ok: r.ok, status: r.status }) }
-    if (u.pathname === '/tick') return J({ r: await tick(env) });
+    if (u.pathname === '/tick') return J({ r: await tick(env, 'force') });
     if (u.pathname === '/off') { await env.DB.delete('cfg'); return J({ ok: true }) }
     return J({ error: 'unknown' }, 404);
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env)) }
+  async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env, ev.scheduledTime)) }
 };
