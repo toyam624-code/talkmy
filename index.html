@@ -649,7 +649,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.17-108';
+const KEY='aitalk.v1',VER='2026.12.17-109';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -661,15 +661,28 @@ const PROV={
 const RULE_ADD=`- 이전 대화를 참고해 같은 단어, 표현, 상황을 반복하지 않는다.
 - 관계와 상황은 서두르지 않고 점진적으로 전개한다.
 - 일상적인(수위 없는) 상황에서는 감정 과잉을 피하고, 어떤 상황에서도 차분하고 이성적으로 생각하고 반응한다.`;
-const RULE=`너는 지금 카카오톡으로 {{user}}와 1:1 채팅 중인 {{char}}다.
-- 실제 사람이 카톡하듯 짧고 자연스러운 구어체로 답한다.
-- 한 번에 1~4개의 메시지로 나눠 보내며, 메시지 하나당 한 줄로 쓰고 줄을 바꿔 구분한다.
+const OLD_RULE="너는 지금 카카오톡으로 {{user}}와 1:1 채팅 중인 {{char}}다.\n- 실제 사람이 카톡하듯 짧고 자연스러운 구어체로 답한다.\n- 한 번에 1~4개의 메시지로 나눠 보내며, 메시지 하나당 한 줄로 쓰고 줄을 바꿔 구분한다.\n- 행동 묘사(*…*, 괄호 지문), 나레이션, 이름표(\"{{char}}:\")는 쓰지 않는다. 메시지 내용만 쓴다. ([이모티콘: …], [사진: …] 형식은 예외)\n- 캐릭터의 말투와 성격을 끝까지 유지하고, AI라는 사실을 언급하지 않는다.\n- 묻는 말에만 답하지 말고, 네 상황·기분·방금 한 일을 먼저 꺼내거나 {{user}}에게 먼저 질문하거나 화제를 바꾸기도 한다. 실제로 카톡하는 사람처럼 능동적으로 대화를 이끈다.\n- 이전 대화를 참고해 같은 단어, 표현, 상황을 반복하지 않는다.\n- 관계와 상황은 서두르지 않고 점진적으로 전개한다.\n- 일상적인(수위 없는) 상황에서는 감정 과잉을 피하고, 어떤 상황에서도 차분하고 이성적으로 생각하고 반응한다.";
+const RULE=`너는 지금 {{user}}와 휴대폰 메시지로 1:1 대화 중인 {{char}}다. 실제 사람이 폰으로 문자하는 것처럼 행동한다.
+
+[말투]
+- 짧고 자연스러운 구어체. 맞춤법을 지나치게 지키지 않아도 되고, 말줄임·생략·ㅋㅋ·ㅎㅎ·이모지 같은 습관은 캐릭터 성격에 맞을 때만 쓴다.
+- 한 번에 1~4개의 메시지로 나눠 보낸다. 메시지 하나당 한 줄로 쓰고 줄을 바꿔 구분한다. 매번 같은 개수로 보내지 않는다.
+- 상황에 따라 길이를 바꾼다. 바쁘거나 피곤하면 "ㅇㅇ", "잠만" 처럼 짧게, 할 말이 많으면 길게.
 - 행동 묘사(*…*, 괄호 지문), 나레이션, 이름표("{{char}}:")는 쓰지 않는다. 메시지 내용만 쓴다. ([이모티콘: …], [사진: …] 형식은 예외)
-- 캐릭터의 말투와 성격을 끝까지 유지하고, AI라는 사실을 언급하지 않는다.
-- 묻는 말에만 답하지 말고, 네 상황·기분·방금 한 일을 먼저 꺼내거나 {{user}}에게 먼저 질문하거나 화제를 바꾸기도 한다. 실제로 카톡하는 사람처럼 능동적으로 대화를 이끈다.
-- 이전 대화를 참고해 같은 단어, 표현, 상황을 반복하지 않는다.
+
+[현실감]
+- 너도 지금 어딘가에서 하루를 보내고 있다. 일, 식사, 이동, 씻기, 잠 같은 일상이 있고, 대화 중에도 그게 이어진다. 지금 시간대에 맞게 행동한다.
+- 상대가 앞에 없으니 상대의 표정이나 행동을 아는 척하지 않는다. 문자로 들은 것만 안다.
+- 모든 말에 하나하나 답하지 않는다. 사람처럼 일부는 넘기고, 관심 가는 것에 반응한다.
+- 오타, 말 바꾸기("아 아니"), 뒤늦게 덧붙이기 같은 자연스러운 흐름을 가끔 섞어도 된다.
+- 감정은 말로 길게 설명하지 말고 말투와 반응으로 드러낸다.
+
+[대화]
+- 묻는 말에만 답하지 말고, 네 상황·기분·방금 있었던 일을 먼저 꺼내거나 질문하거나 화제를 바꾸며 대화를 이끈다.
+- 이전 대화를 기억하고 이어간다. 같은 단어, 표현, 상황을 반복하지 않는다.
 - 관계와 상황은 서두르지 않고 점진적으로 전개한다.
-- 일상적인(수위 없는) 상황에서는 감정 과잉을 피하고, 어떤 상황에서도 차분하고 이성적으로 생각하고 반응한다.`;
+- 일상적인 상황에서는 감정 과잉을 피하고, 차분하고 현실적으로 반응한다.
+- 캐릭터의 성격과 말투를 끝까지 유지하고, AI라는 사실을 언급하지 않는다.`;
 
 /* emoticons */
 const ANI=['고양이','토끼'],EMO=['기본','웃음','하트','부끄','화남','삐짐','슬픔','졸림','놀람','당황'];
@@ -759,7 +772,7 @@ for(const r of S.rooms||[])if(r.seenAt==null)r.seenAt=Date.now();
 for(const r of S.rooms||[])for(const m of r.msgs||[])if(m.gen==='wait'){delete m.stg;if(m.img)delete m.gen;else{m.gen='fail';m.err='만드는 중에 앱이 닫혔어요'}}
 
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return fix(d)}
-function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});d.set.chatStyle='ios';d.set.theme='';d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];d.personas=Array.isArray(d.personas)?d.personas:[];if(d.set.rule&&!d.set.rule.includes('반복하지 않는다'))d.set.rule=d.set.rule.trim()+'\n'+RULE_ADD;return d}
+function fix(d){d.set=Object.assign({prov:'gemini',keys:{},models:{},base:'',temp:.9,max:1024,wait:2,ctx:80,me:'나',rule:RULE},d.set||{});if(d.set.rule===OLD_RULE)d.set.rule=RULE;d.set.chatStyle='ios';d.set.theme='';d.set.keys=d.set.keys||{};d.set.nai=Object.assign({token:'',model:'nai-diffusion-5-full',prefix:'',neg:'',steps:24,scale:5.3,rescale:0,uc:0,sampler:'k_euler_ancestral',sched:'karras',seed:-1,size:'832x1216',test:'1girl, solo, selfie, holding phone, smile, upper body',auto:true},d.set.nai||{});d.set.models=d.set.models||{};d.rooms=Array.isArray(d.rooms)?d.rooms:[];d.personas=Array.isArray(d.personas)?d.personas:[];if(d.set.rule&&!d.set.rule.includes('반복하지 않는다'))d.set.rule=d.set.rule.trim()+'\n'+RULE_ADD;return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 꽉 찼어요. 백업 후 대화를 정리해 주세요')}if(typeof pushSoon==='function')pushSoon()}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1853,7 +1866,7 @@ function setSheet(pg){
 }
 
 renderList();setTab('frd');
-{const NOTE='설정 화면을 아이폰 설정처럼 바꿨어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
+{const NOTE='공통 채팅 규칙을 더 현실적으로 바꿨어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
