@@ -555,7 +555,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.16-90';
+const KEY='aitalk.v1',VER='2026.12.16-91';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -1274,10 +1274,21 @@ async function pullInbox(){const P=S.set.push;if(!P||!P.on)return;
   try{const j=await pushApi('/inbox',{});let any=false;
     for(const it of j.items||[]){const r=S.rooms.find(x=>x.id===it.rid);if(!r)continue;const lt=r.msgs.length?r.msgs[r.msgs.length-1].ts:0;
       split(it.t,r.name).forEach((pt,k)=>{const nm={r:'a',t:pt.t,ts:Math.max(it.ts,lt+1)+k};if(pt.tr)nm.tr=pt.tr;r.msgs.push(nm);if(PR.test(nm.t)&&S.set.nai&&S.set.nai.token&&S.set.nai.auto)makePic(r,nm)});
-      r.up=Date.now();r.pokedAt=Date.now();any=true}
+      if(it.ans){r.ansTs=Math.max(r.ansTs||0,it.ans);delete r.srvPend}r.up=Date.now();r.pokedAt=Date.now();any=true}
     if(any){save();renderList();if(curId)render()}
   }catch(e){console.warn('inbox',e)}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);pushSync(false,true)}else pullInbox()});
+function handOff(){const P=S.set.push;if(!P||!P.on)return;
+  for(const r of S.rooms){const lastU=[...r.msgs].reverse().find(m=>m.r==='u');const last=r.msgs[r.msgs.length-1];
+    if(!lastU||!last||last.r!=='u'||lastU.ts<=(r.ansTs||0))continue;
+    if(busy&&delivering&&typingFor===r.id)continue;
+    if(busy&&ctl&&curId===r.id&&!delivering)ctl.abort();
+    if(curId===r.id){clearTimeout(timer);timerOn=false}
+    r.ansTs=lastU.ts;r.srvPend=Date.now();r.readAt=Date.now();
+    pushApi('/reply',{room:roomSnap(r)},{keep:true}).catch(()=>{delete r.srvPend;r.ansTs=0;save()})}
+  localStorage.setItem(KEY,JSON.stringify(S))}
+function srvFallback(){let ch=false;for(const r of S.rooms){if(!r.srvPend)continue;const got=r.msgs.some(m=>m.r==='a'&&m.ts>=r.srvPend);
+  if(got){delete r.srvPend;ch=true}else if(Date.now()-r.srvPend>120000){delete r.srvPend;r.ansTs=0;ch=true;if(curId===r.id)schedule()}}if(ch)save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);handOff();pushSync(false,true)}else pullInbox().then(srvFallback)});
 setTimeout(pullInbox,1500);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const rid=e.data&&e.data.open;if(rid&&S.rooms.find(x=>x.id===rid)){pullInbox().then(()=>{if(curId!==rid){if(curId)closeRoom();openRoom(rid)}})}});
 {const q0=new URLSearchParams(location.search).get('room');if(q0){history.replaceState(null,'',location.pathname);setTimeout(()=>pullInbox().then(()=>{if(S.rooms.find(x=>x.id===q0))openRoom(q0)}),600)}}

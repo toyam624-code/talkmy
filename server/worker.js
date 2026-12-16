@@ -58,18 +58,38 @@ async function llm(c, sys, msgs, loose) {
 }
 
 const ago = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m}분` : m < 1440 ? `${Math.floor(m / 60)}시간` : `${Math.floor(m / 1440)}일` };
-const prev = t => t.split(/\n+/).map(s => s.trim()).filter(Boolean)[0]?.replace(/\[\s*(?:사진|photo)\s*[:：][^\]]*\]/gi, '📷 사진').replace(/\[\s*이모티콘\s*[:：][^\]]*\]/g, '이모티콘').replace(/\[\s*번역\s*[:：][^\]]*\]/g, '').trim() || '새 메시지';
+const clean = l => l.replace(/\[\s*(?:사진|photo)\s*[:：][^\]]*\]/gi, '📷 사진').replace(/\[\s*이모티콘\s*[:：][^\]]*\]/g, '이모티콘').replace(/\[\s*번역\s*[:：][^\]]*\]/g, '').replace(/^["“](.*)["”]$/, '$1').trim();
+const lines = (t, name) => t.split(/\n+/).map(x => clean(x.trim().replace(new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'), ''))).filter(Boolean);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function pushLines(env, cfg, r, id, t) {
+  const ls = lines(t, r.name).slice(0, 6);
+  for (let i = 0; i < ls.length; i++) {
+    if (i) await sleep(Math.min(2500, 700 + ls[i].length * 40));
+    const res = await webpush(env, cfg.sub, { title: r.name, body: ls[i], rid: id, tag: id + '-' + Date.now() + '-' + i });
+    if (res.status === 404 || res.status === 410) { cfg.sub = null; await env.DB.put('cfg', JSON.stringify(cfg)); return }
+  }
+}
+async function addInbox(env, item) { const ib = (await env.DB.get('inbox', 'json')) || []; ib.push(item); await env.DB.put('inbox', JSON.stringify(ib.slice(-50))) }
+async function answer(env, cfg, r) {
+  const msgs = (r.hist || []).slice(-40).map(m => ({ ...m })); while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return;
+  let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { return }
+  if (!t) return; const now = Date.now();
+  await addInbox(env, { rid: r.id, t, ts: now, ans: r.last });
+  r.hist = [...(r.hist || []), { role: 'assistant', content: t }].slice(-40); r.last = now; r.lastR = 'a'; r.pk = 0;
+  await env.DB.put('room:' + r.id, JSON.stringify(r));
+  await pushLines(env, cfg, r, r.id, t);
+}
 
 async function tick(env) {
   const cfg = await env.DB.get('cfg', 'json'); if (!cfg || !cfg.sub || !cfg.conf || !cfg.conf.key) return 'off';
   const now = Date.now(), tz = cfg.tz ?? 540, loc = new Date(now + tz * 60000), hr = loc.getUTCHours();
   const when = `${loc.getUTCFullYear()}년 ${loc.getUTCMonth() + 1}월 ${loc.getUTCDate()}일 (${'일월화수목금토'[loc.getUTCDay()]}) ${hr < 12 ? '오전' : '오후'} ${hr % 12 || 12}시 ${loc.getUTCMinutes()}분`;
-  const inbox = (await env.DB.get('inbox', 'json')) || []; let sent = 0;
+  let sent = 0;
   for (const id of cfg.rooms || []) {
     const r = await env.DB.get('room:' + id, 'json'); if (!r || !r.on) continue;
     const gap = now - r.last; if (gap < 40 * 60000) continue;
-    const pk = r.pk || 0; if (pk >= 3 || (pk && now - (r.pkAt || 0) < 5 * 3600000)) continue;
-    if (inbox.some(x => x.rid === id)) continue;
+    const pk = r.pk || 0; if (pk >= 4 || (pk && now - (r.pkAt || 0) < 90 * 60000)) continue;
     if (Math.random() > ((hr >= 2 && hr < 8) ? 0.15 : 0.55)) continue;
     const hint = `(지금은 ${when}이다. 마지막 대화 후 ${ago(gap)} 지났다.${r.lastR === 'u' ? ' 상대가 마지막에 보낸 톡에 네가 아직 답하지 않았다.' : ''}${pk ? ` 너는 이미 먼저 ${pk}번 톡을 보냈는데 상대가 아직 답이 없다.` : ''} 지금 휴대폰을 보다가 ${r.me || '상대'}에게 먼저 톡을 보낼지 캐릭터로서 스스로 정한다. 지금 시간대와 너의 하루 일과, 마지막 대화 분위기를 생각한다. 매번 보낼 필요는 없고, 보낼 이유나 마음이 없으면 정확히 PASS 한 단어만 쓴다. 보낸다면 평소 톡처럼 메시지만 쓴다. 여러 줄이면 각각 따로 보내진다.)`;
     const msgs = (r.hist || []).slice(-40).map(m => ({ ...m }));
@@ -78,19 +98,18 @@ async function tick(env) {
     let t = ''; try { t = (await llm(cfg.conf, r.sys, msgs, r.loose)).replace(/<think>[\s\S]*?<\/think>/g, '').trim() } catch (e) { continue }
     if (!t || /^PASS\b/i.test(t) || t.length < 1) continue;
     t = t.replace(/\bPASS\b\s*$/i, '').trim(); if (!t) continue;
-    inbox.push({ rid: id, t, ts: now });
+    await addInbox(env, { rid: id, t, ts: now });
     r.hist = [...(r.hist || []), { role: 'assistant', content: t }].slice(-40); r.last = now; r.lastR = 'a'; r.pk = pk + 1; r.pkAt = now;
     await env.DB.put('room:' + id, JSON.stringify(r));
-    const res = await webpush(env, cfg.sub, { title: r.name, body: prev(t), rid: id });
-    if (res.status === 404 || res.status === 410) { cfg.sub = null; await env.DB.put('cfg', JSON.stringify(cfg)) }
+    await pushLines(env, cfg, r, id, t);
+    if (!cfg.sub) break;
     sent++;
   }
-  if (sent) await env.DB.put('inbox', JSON.stringify(inbox.slice(-50)));
   return 'sent ' + sent;
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return J({});
     const u = new URL(req.url);
     if (!env.DB) return J({ error: 'KV(DB)가 연결되지 않았어요' }, 500);
@@ -111,8 +130,15 @@ export default {
       if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put('cfg', JSON.stringify(cfg)) }
       return J({ ok: true });
     }
+    if (u.pathname === '/reply') {
+      if (!cfg.sub || !cfg.conf) return J({ error: '알림이 꺼져 있어요' }, 400);
+      const r = { ...b.room, pk: 0 }; await env.DB.put('room:' + r.id, JSON.stringify(r));
+      if (!(cfg.rooms || []).includes(r.id)) { cfg.rooms = [...(cfg.rooms || []), r.id]; await env.DB.put('cfg', JSON.stringify(cfg)) }
+      ctx.waitUntil((async () => { await sleep(1500 + Math.random() * 2500); await answer(env, cfg, r) })());
+      return J({ ok: true });
+    }
     if (u.pathname === '/inbox') { const ib = (await env.DB.get('inbox', 'json')) || []; if (ib.length) await env.DB.put('inbox', '[]'); return J({ items: ib }) }
-    if (u.pathname === '/test') { if (!cfg.sub) return J({ error: '알림 구독이 없어요' }, 400); const r = await webpush(env, cfg.sub, { title: 'AI톡', body: '알림 연결 성공! 이제 캐릭터가 먼저 톡할 수 있어요.', rid: '' }); return J({ ok: r.ok, status: r.status }) }
+    if (u.pathname === '/test') { if (!cfg.sub) return J({ error: '알림 구독이 없어요' }, 400); const r = await webpush(env, cfg.sub, { title: 'AI톡', body: '알림 연결 성공! 이제 캐릭터가 먼저 톡할 수 있어요.', rid: '', tag: 'test' }); return J({ ok: r.ok, status: r.status }) }
     if (u.pathname === '/tick') return J({ r: await tick(env) });
     if (u.pathname === '/off') { await env.DB.delete('cfg'); return J({ ok: true }) }
     return J({ error: 'unknown' }, 404);
