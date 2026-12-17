@@ -195,11 +195,13 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
   </header>
   <div id="rooms"></div>
   <div id="dds" hidden></div>
+  <div id="sns" hidden></div>
   <div id="frd" hidden></div>
   <div id="fidx" hidden></div>
   <nav class="tabs">
     <button data-tab="frd" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>캐릭터</button>
     <button data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 18.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8z"/></svg>채팅</button>
+    <button data-tab="sns"><svg class="nofill" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".9"/></svg>SNS</button>
     <button data-tab="dd"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-9-8.6C1.6 8.2 3.6 4.6 7 4.6c2 0 3.2 1.1 5 3 1.8-1.9 3-3 5-3 3.4 0 5.4 3.6 4 6.8C19 15.7 12 20 12 20z"/></svg>디데이</button>
   </nav>
 </section>
@@ -635,6 +637,51 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .chk input:checked::after{left:22px}
 .pill{color:#fff}
 .pill.g{background:#e5e5ea;color:#111}
+
+#sns{flex:1;overflow-y:auto;background:#fff;padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 12px;border-bottom:1px solid #efeff2;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.stories button{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:68px}
+.stories span{width:66px;height:66px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#fdc468,#fa7e1e,#d62976,#962fbf)}
+.stories button.on span{background:#0a7cff}
+.stories img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid #fff;display:block}
+.stories small{font-size:11.5px;color:#222;max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}
+.pfh b{font-size:18px}.pfh span{color:#8e8e93;font-size:14px;flex:1}
+.pfh .sub{width:auto;margin:0;padding:8px 14px;background:#efeff4;font-size:14px}
+.post{padding-bottom:14px;border-bottom:1px solid #f1f1f4}
+.post header{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.post header img{width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer}
+.post header b{flex:1;font-size:14.5px;cursor:pointer}
+.pmore{color:#333;font-weight:700;letter-spacing:1px;padding:4px 6px}
+.pmd{position:relative;width:100%;aspect-ratio:1/1;background:#f2f2f5;display:grid;place-items:center;overflow:hidden}
+.pmd img{width:100%;height:100%;object-fit:cover;display:block}
+.pdesc{gap:8px;align-content:center;padding:30px;text-align:center;color:#666}
+.pdesc svg{width:36px;height:36px;fill:none;stroke:#999;stroke-width:1.6}
+.pdesc small{font-size:13.5px;line-height:1.5}
+.ptx{aspect-ratio:4/3;background:linear-gradient(135deg,#f6d5e3,#cfd9f5)}
+.ptx p{padding:30px;font-size:19px;font-weight:600;line-height:1.5;text-align:center;color:#222;white-space:pre-wrap}
+.pact{display:flex;gap:14px;padding:10px 12px 4px}
+.pact svg{width:26px;height:26px;fill:none;stroke:#111;stroke-width:1.8;stroke-linejoin:round}
+.pact button.on svg{fill:#ff3040;stroke:#ff3040}
+.plk,.pcap,.pc{font-size:14.5px;padding:2px 14px;line-height:1.45}
+.pcap{margin-top:2px;white-space:pre-wrap}
+.pall{display:block;color:#8e8e93;font-size:14px;padding:3px 14px}
+.post time{display:block;color:#8e8e93;font-size:12px;padding:4px 14px 0}
+.cml{max-height:55vh;overflow-y:auto;background:#fff;border-radius:18px;padding:6px 14px}
+.cmi{display:flex;gap:10px;padding:10px 0;font-size:14.5px;line-height:1.45}
+.cmi.cap{border-bottom:1px solid #f0f0f3}
+.cmi img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+.cmi time{display:block;color:#8e8e93;font-size:12px;margin-top:2px}
+.cmin{display:flex;gap:8px;margin-top:10px;background:#fff;border-radius:22px;padding:5px 6px 5px 14px}
+.cmin input{flex:1;border:0;outline:none;font-size:16px;background:none}
+.cmin button{color:#0a7cff;font-weight:600;padding:6px 10px}
+.npi label{display:grid;place-items:center;background:#fff;border-radius:18px;min-height:180px;overflow:hidden;cursor:pointer;margin-top:6px}
+.npi img{width:100%;display:block}
+.npi span{display:grid;place-items:center;gap:6px;color:#8e8e93}
+.npi svg{width:34px;height:34px;fill:none;stroke:#999;stroke-width:1.6}
+
+.tabs button.on svg.nofill{fill:none;stroke-width:2.2}
 </style>
 <div id="ov"><div id="sheet"></div></div>
 <div id="drw"><div class="dwbg"></div><aside class="dwp"><div class="dwtop"><button class="dwx" aria-label="닫기">✕</button></div><div id="dwbody"></div></aside></div>
@@ -649,7 +696,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.17-109';
+const KEY='aitalk.v1',VER='2026.12.17-110';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -933,7 +980,7 @@ $('#rooms').addEventListener('click',e=>{
   if(e.target.closest('#eSet'))return setSheet();
   const b=e.target.closest('.room');if(b)openRoom(b.dataset.id);
 });
-$('#bNew').onclick=()=>roomSheet();
+$('#bNew').onclick=()=>tab==='sns'?newPostSheet():roomSheet();
 $('#bEv').onclick=()=>{const rs=S.rooms.filter(r=>r.dday&&r.dday.date);const r=rs.find(x=>x.id===(ddView||S.set.ddRoom))||rs[0];if(r){ddView=r.id;renderDD();evSheet(r)}else toast('먼저 채팅방에 디데이 날짜를 넣어 주세요')};
 $('#bSet').onclick=()=>setSheet();
 
@@ -955,7 +1002,7 @@ function nextOcc(e,t){const d=pd(e.date);if(!e.yearly)return d;let n=new Date(t.
 const dLab=g=>g===0?'<em class="today">오늘</em>':`<em>${g>0?'D-'+g:'D+'+(-g)}</em>`;
 const CAL='<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3zm-1 7v10h12V9z"/></svg>';
 let tab='chat';
-function setTab(t){tab=t;$('#rooms').hidden=t!=='chat';$('#dds').hidden=t!=='dd';$('#frd').hidden=t!=='frd';$('#lTitle').textContent=t==='chat'?'채팅':t==='frd'?'캐릭터':'디데이';$('#bNew').hidden=t!=='chat'&&t!=='frd';$('#bEv').hidden=t!=='dd';$('#list').classList.toggle('ddm',t==='dd');$('#fidx').hidden=t!=='frd'||!$('#list').classList.contains('ios');if(t==='frd')renderFriends();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='dd'){ddView=null;renderDD()}}
+function setTab(t){tab=t;$('#rooms').hidden=t!=='chat';$('#sns').hidden=t!=='sns';$('#dds').hidden=t!=='dd';$('#frd').hidden=t!=='frd';$('#lTitle').textContent=t==='chat'?'채팅':t==='frd'?'캐릭터':t==='sns'?'SNS':'디데이';$('#bNew').hidden=t==='dd';if(t==='sns'){snsFilter=null;renderSNS()}$('#bEv').hidden=t!=='dd';$('#list').classList.toggle('ddm',t==='dd');$('#fidx').hidden=t!=='frd'||!$('#list').classList.contains('ios');if(t==='frd')renderFriends();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='dd'){ddView=null;renderDD()}}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)};
 let ddAll=false;
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',CHB='ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ',IDX=[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎABCDEFGHIJKLMNOPQRSTUVWXYZ#'];
@@ -1223,6 +1270,8 @@ ${sp>=2?`- 수위 있는 사진을 요청받으면 성격대로 반응하되 거
    if(dd&&dd.past&&dd.n>1&&dd.st.getMonth()===t0.getMonth()&&dd.st.getDate()===t0.getDate())up.unshift({e:{name:`${r.dday.label||'기준일'} ${t0.getFullYear()-dd.st.getFullYear()}주년`},n:t0,g:0});
    if(up.length)s+=`\n\n[다가오는 날]\n`+up.map(x=>`- ${x.e.name}: ${x.g?x.g+'일 뒤':'오늘'} (${ymd(x.n)})`).join('\n');}
   if(r.trans)s+=`\n\n[언어 병기 — 매우 중요]\n- ${r.name}의 모든 메시지 내용은 반드시 ${r.transLang||'영어'}로만 쓴다. 한국어로 쓰지 않는다.\n- 메시지 한 줄마다, 그 줄 맨 끝에 한국어 번역을 [번역: ...] 형식으로 붙인다.\n- 예시:\nHey, where are you? [번역: 야, 어디야?]\nI missed you today [번역: 오늘 보고 싶었어]\n- [이모티콘: ...], [사진: ...] 줄에는 [번역: ...]을 붙이지 않는다.\n- 번역을 빠뜨리지 말 것.`;
+  {const ps=(S.sns&&S.sns.posts||[]).filter(p=>p.by===r.id||p.by==='me'||p.comments.some(c=>c.by===r.id)).slice(-4);
+   if(ps.length)s+=`\n\n[최근 SNS 활동 — 대화에서 자연스럽게 언급해도 된다]\n`+ps.map(p=>`- ${p.by==='me'?me:p.by===r.id?r.name:who(p.by).name}의 게시물: ${p.text||'(사진)'}`+(p.comments.length?` / 댓글: `+p.comments.slice(-3).map(c=>`${c.by==='me'?me:who(c.by).name}: ${c.text}`).join(' | '):'')).join('\n')}
   const d=new Date();s+=`\n\n[현재 시각] ${fmtDay(d)} ${fmtTime(d)}`;
   return s;
 }
@@ -1416,6 +1465,107 @@ addEventListener('pagehide',()=>{handOff()});
 setTimeout(pullInbox,1500);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const rid=e.data&&e.data.open;if(rid&&S.rooms.find(x=>x.id===rid)){pullInbox().then(()=>{if(curId!==rid){if(curId)closeRoom();openRoom(rid)}})}});
 {const q0=new URLSearchParams(location.search).get('room');if(q0){history.replaceState(null,'',location.pathname);setTimeout(()=>pullInbox().then(()=>{if(S.rooms.find(x=>x.id===q0))openRoom(q0)}),600)}}
+/* ===== SNS (인스타 스타일) ===== */
+const SN=()=>{S.sns=S.sns||{posts:[],at:0};return S.sns};
+function myProf(){const p=(S.personas||[]).find(x=>x.id===S.set.lastPid)||(S.personas||[])[0];return{name:(p&&p.name)||S.set.me||'나',img:p&&p.img}}
+function who(by){if(by==='me'){const m=myProf();return{name:m.name,img:m.img||iniAv(m.name)}}const r=S.rooms.find(x=>x.id===by);return r?{name:r.name,img:r.img||iniAv(r.name),r}:{name:'(삭제됨)',img:iniAv('?')}}
+const snsOn=r=>r.sns!==false;
+function ago2(t){const d=(Date.now()-t)/60000;if(d<1)return'방금';if(d<60)return Math.floor(d)+'분 전';if(d<1440)return Math.floor(d/60)+'시간 전';if(d<10080)return Math.floor(d/1440)+'일 전';const x=new Date(t);return`${x.getMonth()+1}월 ${x.getDate()}일`}
+function jx(t,arr){const o=arr?'[':'{',c=arr?']':'}';const a=t.indexOf(o),b=t.lastIndexOf(c);if(a<0||b<a)throw new Error('결과를 읽지 못했어요');return JSON.parse(t.slice(a,b+1))}
+function nowStr(){const d=new Date(),h=d.getHours();return`${d.getMonth()+1}월 ${d.getDate()}일 (${W[d.getDay()]}) ${h<12?'오전':'오후'} ${h%12||12}시 ${d.getMinutes()}분`}
+function chatCtx(r,n){const me=meName(r);return r.msgs.slice(-(n||14)).map(m=>(m.r==='u'?me:r.name)+': '+(m.mu&&m.mu.title?`[음악 공유: ${m.mu.title}]`:m.t)).join('\n')}
+function snsBrief(r){return`${r.name}: ${(r.prompt||'').replace(/\s+/g,' ').slice(0,350)}`}
+let snsBusy=false;
+async function snsMakePost(r,force){
+  if(snsBusy)return;snsBusy=true;const sn=SN();
+  try{
+    const sys=sysPrompt(r)+`\n\n[지금 할 일: SNS 게시물]\n너는 지금 인스타그램 같은 SNS에 ${r.name} 본인 계정으로 게시물을 하나 올린다. 지금은 ${nowStr()}이다.\n- 실제 사람이 올리는 것처럼 캡션은 짧게(1~3줄). 해시태그는 성격에 맞을 때만 한두 개.\n- 최근 대화나 오늘 있었던 일, 지금 하는 일, 기분을 은근히 드러낸다. 연인/친구와의 대화 내용을 그대로 옮기지 말고 SNS답게 돌려 말한다.\n- 대부분 사진을 함께 올린다(셀카, 음식, 풍경, 물건, 거울샷 등). 사진이 없으면 photo는 빈 문자열.\n- 이전 게시물과 겹치지 않게 한다.\n출력은 JSON 하나만: {"caption":"...","photo":"사진 장면을 한국어로 구체적으로 설명"}`;
+    const prev=sn.posts.filter(p=>p.by===r.id).slice(-4).map(p=>'- '+p.text).join('\n');
+    const u=`(최근 ${meName(r)}와의 대화)\n${chatCtx(r)||'(아직 없음)'}\n\n(내 이전 게시물)\n${prev||'(없음)'}\n\n게시물 JSON만 출력해.`;
+    const j=jx(await llm(sys,[{role:'user',content:u}],{max:600}));
+    const cap=String(j.caption||'').trim();if(!cap&&!j.photo)throw new Error('빈 게시물');
+    const now=Date.now(),post={id:'p'+now.toString(36),by:r.id,ts:now,text:cap,likes:[],comments:[]};
+    if(j.photo)post.pm={r:'a',t:`[사진: ${String(j.photo).trim()}]`,ts:now};
+    sn.posts.push(post);sn.at=now;if(sn.posts.length>200)sn.posts.splice(0,sn.posts.length-200);save();renderSNS();
+    if(tab!=='sns'||$('#list').classList.contains('off'))notify(r,{t:'📷 새 게시물을 올렸어요'});
+    if(post.pm&&S.set.nai&&S.set.nai.token){makePic(r,post.pm).then(()=>{save();renderSNS()})}
+    snsReact(post);
+  }catch(e){if(force)toast('게시물을 못 만들었어요: '+(e.message||'').slice(0,60))}finally{snsBusy=false}
+}
+async function snsReact(post){
+  const sn=SN(),au=post.by==='me'?null:S.rooms.find(x=>x.id===post.by);
+  const others=S.rooms.filter(r=>snsOn(r)&&r.id!==post.by);
+  others.forEach(r=>{if(Math.random()<.65&&!post.likes.includes(r.id))post.likes.push(r.id)});
+  const pick=others.filter(()=>Math.random()<(post.by==='me'?.8:.5)).slice(0,3);
+  if(post.by==='me'&&!pick.length&&others.length)pick.push(others[Math.floor(Math.random()*others.length)]);
+  save();renderSNS();if(!pick.length)return;
+  const me=myProf().name,authorName=post.by==='me'?me:au.name;
+  const sys=`너는 SNS 댓글 작성기다. 아래 캐릭터들이 각자 자기 말투와 성격, 관계에 맞게 이 게시물에 댓글을 단다. 실제 사람의 인스타 댓글처럼 짧게(한 줄). 서로 아는 사이인지는 설정을 보고 판단하고, 모르는 사이면 예의 있게 짧게 단다.\n\n[게시물 주인] ${authorName}${au?'\n'+snsBrief(au):''}\n[댓글 달 캐릭터]\n${pick.map(snsBrief).join('\n')}\n[${me}] 앱 사용자. 위 캐릭터들과의 관계는 각자 설정을 따른다.`;
+  const u=`게시물 캡션: ${post.text}${post.pm?`\n사진: ${(post.pm.t.match(PR)||[])[1]||''}`:''}\n기존 댓글:\n${post.comments.map(c=>who(c.by).name+': '+c.text).join('\n')||'(없음)'}\n\nJSON 배열만 출력: [{"who":"캐릭터 이름","text":"댓글"}] (${pick.map(r=>r.name).join(', ')} 각각 하나씩)`;
+  try{const arr=jx(await llm(sys,[{role:'user',content:u}],{max:700}),true);
+    for(const c of arr){const r=pick.find(x=>x.name===c.who)||pick[arr.indexOf(c)];if(!r||!c.text)continue;await sleep(600+Math.random()*1500);post.comments.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),by:r.id,text:String(c.text).trim(),ts:Date.now()});save();renderSNS();if(cmPost===post.id)drawComments()}
+    if(au&&post.comments.length&&Math.random()<.6){await sleep(2500);await snsReply(post,au)}
+  }catch(e){console.warn('sns react',e)}
+}
+async function snsReply(post,r,target){
+  const me=meName(r),tl=post.comments.slice(-8).map(c=>who(c.by).name+': '+c.text).join('\n');
+  const sys=sysPrompt(r)+`\n\n[지금 할 일: SNS 댓글]\n너는 SNS에서 ${post.by===r.id?'네 게시물':`${who(post.by).name}의 게시물`}에 달린 댓글에 ${r.name}로서 답댓글을 하나 단다. 인스타 댓글처럼 짧게 한 줄. ${me}가 단 댓글이면 연인/친구 관계에 맞게, 다른 사람이면 그 사람과의 관계에 맞게 답한다. 답댓글 내용만 출력한다.`;
+  const u=`게시물 캡션: ${post.text}\n댓글들:\n${tl}\n\n${target?`특히 ${who(target.by).name}의 댓글 "${target.text}"에 답한다.`:'가장 답하고 싶은 댓글에 답한다.'}`;
+  try{let t=(await llm(sys,[{role:'user',content:u}],{max:300})).split('\n').map(x=>x.trim()).filter(Boolean)[0]||'';t=t.replace(new RegExp('^'+r.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:：]\\s*'),'').replace(/^["“](.*)["”]$/,'$1');
+    if(!t)return;post.comments.push({id:'c'+Date.now().toString(36),by:r.id,text:t,ts:Date.now(),re:target&&target.id});save();renderSNS();if(cmPost===post.id)drawComments();
+    if(tab!=='sns'||$('#list').classList.contains('off'))notify(r,{t:'💬 '+t});
+  }catch(e){console.warn('sns reply',e)}
+}
+function snsTick(force){
+  const f=S.set.snsFreq??2;if(!f||snsBusy||document.hidden)return;const sn=SN(),now=Date.now(),hr=new Date().getHours();
+  if(hr>=2&&hr<8)return;
+  const per=[0,1.5,3,6][f],gap=24*3600000/per;
+  if(now-(sn.at||0)<gap*(.6+Math.random()*.7))return;
+  const rs=S.rooms.filter(r=>snsOn(r)&&r.msgs.length);if(!rs.length)return;
+  snsMakePost(rs[Math.floor(Math.random()*rs.length)]);
+}
+setTimeout(snsTick,8000);setInterval(snsTick,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(snsTick,6000)});
+let snsFilter=null;
+function postHTML(p){const a=who(p.by),liked=p.likes.includes('me'),n=p.likes.length;
+  let media='';
+  if(p.pm){if(p.pm.img){const u=picURL(p.pm.img);media=`<div class="pmd" data-lk="${p.id}">${u?`<img src="${u}" alt="">`:''}${p.pm.gen==='wait'?'<span class="rgo"><span class="spn"></span></span>':''}</div>`}
+    else media=`<div class="pmd pdesc" data-lk="${p.id}">${p.pm.gen==='wait'?'<span class="spn" style="border-color:rgba(0,0,0,.15);border-top-color:#888"></span><small>사진 만드는 중…</small>':`${CAM}<small>${esc((p.pm.t.match(PR)||[])[1]||'')}</small>`}</div>`}
+  else media=`<div class="pmd ptx" data-lk="${p.id}"><p>${esc(p.text)}</p></div>`;
+  const ln=n?(n===1?`<b>${esc(who(p.likes[0]).name)}</b>님이 좋아합니다`:`<b>${esc(who(p.likes[0]).name)}</b>님 외 <b>${n-1}명</b>이 좋아합니다`):'';
+  const cs=p.comments.slice(-2).map(c=>`<p class="pc"><b>${esc(who(c.by).name)}</b> ${esc(c.text)}</p>`).join('');
+  return `<article class="post" data-p="${p.id}"><header><img src="${esc(a.img)}" alt="" data-pf="${p.by}"><b data-pf="${p.by}">${esc(a.name)}</b><button class="pmore" data-del="${p.id}" aria-label="더보기">···</button></header>${media}
+  <div class="pact"><button data-like="${p.id}" class="${liked?'on':''}" aria-label="좋아요"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.8 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.2 0 5.4 2.8 4.2 6.2C19.5 15.4 12 20 12 20z"/></svg></button><button data-cm="${p.id}" aria-label="댓글"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5z"/></svg></button></div>
+  ${ln?`<p class="plk">${ln}</p>`:''}${p.pm&&p.text?`<p class="pcap"><b>${esc(a.name)}</b> ${esc(p.text)}</p>`:''}
+  ${p.comments.length>2?`<button class="pall" data-cm="${p.id}">댓글 ${p.comments.length}개 모두 보기</button>`:''}${cs}<time>${ago2(p.ts)}</time></article>`}
+function renderSNS(){const box=$('#sns');if(!box||box.hidden)return;const sn=SN();
+  const rs=S.rooms.filter(snsOn);
+  const st=`<div class="stories">${rs.map(r=>`<button data-pf="${r.id}" class="${snsFilter===r.id?'on':''}"><span><img src="${esc(r.img||iniAv(r.name))}" alt=""></span><small>${esc(r.name)}</small></button>`).join('')}</div>`;
+  let ps=[...sn.posts].reverse();if(snsFilter)ps=ps.filter(p=>p.by===snsFilter);
+  const fr=snsFilter?S.rooms.find(x=>x.id===snsFilter):null;
+  const head=fr?`<div class="pfh"><b>${esc(fr.name)}</b><span>게시물 ${ps.length}</span><button class="sub" data-mk="${fr.id}">새 게시물 올려달라기</button><button class="sub" data-pf="">전체 보기</button></div>`:'';
+  box.innerHTML=st+head+(ps.length?ps.map(postHTML).join(''):`<div class="empty"><b>아직 게시물이 없어요</b>캐릭터들이 하루에 몇 번 알아서 올려요.<br>위의 프사를 누르면 바로 올려달라고 할 수도 있어요.</div>`);
+}
+let cmPost=null;
+function drawComments(){const p=SN().posts.find(x=>x.id===cmPost);const l=$('#sheet').querySelector('#cmL');if(!p||!l)return;
+  l.innerHTML=(p.text?`<div class="cmi cap"><img src="${esc(who(p.by).img)}" alt=""><div><b>${esc(who(p.by).name)}</b> ${esc(p.text)}<time>${ago2(p.ts)}</time></div></div>`:'')+p.comments.map(c=>`<div class="cmi"><img src="${esc(who(c.by).img)}" alt=""><div><b>${esc(who(c.by).name)}</b> ${esc(c.text)}<time>${ago2(c.ts)}</time></div></div>`).join('')||'<p class="tip">첫 댓글을 남겨 보세요</p>';l.scrollTop=1e6}
+function openComments(id){cmPost=id;sheet(`<h3><span>댓글</span><button class="x">닫기</button></h3><div id="cmL" class="cml"></div><div class="cmin"><input id="cmT" placeholder="댓글 달기…" maxlength="300"><button id="cmS">게시</button></div>`,s=>{
+  drawComments();const go=()=>{const t=s.querySelector('#cmT').value.trim();if(!t)return;const p=SN().posts.find(x=>x.id===cmPost);if(!p)return;const c={id:'c'+Date.now().toString(36),by:'me',text:t,ts:Date.now()};p.comments.push(c);s.querySelector('#cmT').value='';save();drawComments();renderSNS();
+    if(p.by!=='me'){const r=S.rooms.find(x=>x.id===p.by);if(r)setTimeout(()=>snsReply(p,r,c),2000+Math.random()*3000)}else{const rs=[...new Set(p.comments.filter(x=>x.by!=='me').map(x=>x.by))].map(id=>S.rooms.find(r=>r.id===id)).filter(Boolean);const r=rs[0]||S.rooms.filter(snsOn)[0];if(r)setTimeout(()=>snsReply(p,r,c),2000+Math.random()*3000)}};
+  s.querySelector('#cmS').onclick=go;s.querySelector('#cmT').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}}})}
+function newPostSheet(){let img='';sheet(`<h3><span>새 게시물</span><button class="x">닫기</button></h3><div class="npi"><label><img id="npImg" alt="" hidden><span id="npPh">${CAM}<small>사진 추가 (선택)</small></span><input type="file" accept="image/*" id="npF" hidden></label></div><label class="f"><span>문구</span><textarea id="npT" placeholder="문구 입력…" style="min-height:90px"></textarea></label><button class="ok" id="npGo">공유</button>`,s=>{
+  s.querySelector('#npF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await cropImg(await loadFile(f));if(c){img=c;const im=s.querySelector('#npImg');im.src=c;im.hidden=false;s.querySelector('#npPh').hidden=true}}catch(_){toast('사진을 열 수 없어요')}};
+  s.querySelector('#npGo').onclick=async()=>{const t=s.querySelector('#npT').value.trim();if(!t&&!img)return toast('사진이나 문구를 넣어 주세요');const now=Date.now(),post={id:'p'+now.toString(36),by:'me',ts:now,text:t,likes:[],comments:[]};
+    if(img){const k='sns'+now.toString(36);await idb.iput(k,await (await fetch(img)).blob());post.pm={r:'u',t:'[사진: 내가 올린 사진]',ts:now,img:k}}
+    SN().posts.push(post);save();closeSheet();snsFilter=null;renderSNS();setTimeout(()=>snsReact(post),3000)}})}
+document.addEventListener('click',e=>{const box=$('#sns');if(!box||!box.contains(e.target))return;
+  const lk=e.target.closest('[data-like]');if(lk){const p=SN().posts.find(x=>x.id===lk.dataset.like);if(!p)return;const i=p.likes.indexOf('me');if(i<0)p.likes.unshift('me');else p.likes.splice(i,1);save();renderSNS();return}
+  const cm=e.target.closest('[data-cm]');if(cm)return openComments(cm.dataset.cm);
+  const mk=e.target.closest('[data-mk]');if(mk){const r=S.rooms.find(x=>x.id===mk.dataset.mk);if(r){toast(`${r.name}에게 부탁했어요. 잠시만요`);snsMakePost(r,true)}return}
+  const pf=e.target.closest('[data-pf]');if(pf){const id=pf.dataset.pf;snsFilter=id&&id!=='me'&&snsFilter!==id?id:null;renderSNS();box.scrollTop=0;return}
+  const dl=e.target.closest('[data-del]');if(dl){if(confirm('이 게시물을 지울까요?')){const sn=SN();sn.posts=sn.posts.filter(x=>x.id!==dl.dataset.del);save();renderSNS()}return}
+  const im=e.target.closest('.pmd');if(im){const now=Date.now();if(im._t&&now-im._t<350){const p=SN().posts.find(x=>x.id===im.dataset.lk);if(p&&!p.likes.includes('me')){p.likes.unshift('me');save();renderSNS()}}im._t=now}
+});
+
 function maybePoke(r){
   if(r.poke===false)return;
   const last=r.msgs[r.msgs.length-1];if(!last)return;
@@ -1432,7 +1582,7 @@ function maybePoke(r){
 
 /* photos (NAI) */
 const PIC={};
-function picURL(k){if(PIC[k])return PIC[k];PIC[k]='';idb.iget(k).then(b=>{if(b){PIC[k]=URL.createObjectURL(b);if(curId)render();if($('#album').classList.contains('on'))renderAlbum()}}).catch(()=>{});return ''}
+function picURL(k){if(PIC[k])return PIC[k];PIC[k]='';idb.iget(k).then(b=>{if(b){PIC[k]=URL.createObjectURL(b);if(curId)render();if(tab==='sns')renderSNS();if($('#album').classList.contains('on'))renderAlbum()}}).catch(()=>{});return ''}
 function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('태그 생성 결과를 읽지 못했어요');return JSON.parse(t.slice(a,b+1))}
 const tagClean=s=>String(s||'').replace(/```[a-z]*|```/g,'').split(/[\n,]+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean);
 async function photoPlan(r,desc,fromUser){
@@ -1573,15 +1723,15 @@ function openInfo(){const r=cur();if(!r)return;const el=$('#info'),img=r.img||in
   <div class="itop"><button class="gb" data-a="back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="gb" data-a="edit">편집</button></div>
   <div class="ihd"><img src="${esc(img)}" alt=""><h2>${esc(r.name)}</h2>${d?`<p>${esc(d.text)}</p>`:''}</div>
   <div class="iact"><button data-a="album" aria-label="사진"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-5-4-8 8"/></svg></button><button data-a="dd" aria-label="디데이"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button data-a="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-  <div class="grp">${T('mute',r.mute,'알림 가리기','새 톡이 와도 알림을 띄우지 않아요')}${T('poke',r.poke!==false,'먼저 연락하기','캐릭터가 알아서 먼저 톡을 보내요')}${T('trans',r.trans,'언어 병기',r.trans?`${esc(r.transLang||'영어')} + 한국어 번역`:'')}</div>
+  <div class="grp">${T('mute',r.mute,'알림 가리기','새 톡이 와도 알림을 띄우지 않아요')}${T('poke',r.poke!==false,'먼저 연락하기','캐릭터가 알아서 먼저 톡을 보내요')}${T('sns',r.sns!==false,'SNS 활동','게시물을 올리고 댓글을 달아요')}${T('trans',r.trans,'언어 병기',r.trans?`${esc(r.transLang||'영어')} + 한국어 번역`:'')}</div>
   <div class="grp"><div class="row" style="flex-direction:column;align-items:flex-start;gap:10px;padding:14px 18px 16px 20px"><span>내 말풍선 색</span><div class="sw" id="iBub" style="margin:0">${Object.entries(UBC).map(([k,c])=>`<button data-c="${k}" class="${((r.bubColor||S.set.bubColor||'blue')===k)?'on':''}" aria-label="${c.n}"><i style="background:${c.b}"></i></button>`).join('')}</div></div></div>
   <div class="grp"><button class="row lnk" data-a="edit">캐릭터 설정 편집</button><button class="row lnk" data-a="menu">대화방 메뉴 열기</button></div>
   <div class="pad"></div>`;
   el.classList.add('on');history.pushState({info:1},'');
   el.onclick=e=>{const sw=e.target.closest('[data-c]');if(sw){r.bubColor=sw.dataset.c;save();applyBub(r);el.querySelectorAll('#iBub button').forEach(x=>x.classList.toggle('on',x===sw));return}
     const b=e.target.closest('[data-a],[data-t]');if(!b)return;
-    if(b.dataset.t){const k=b.dataset.t;if(k==='mute')r.mute=!r.mute;else if(k==='poke')r.poke=r.poke===false;else if(k==='trans'){r.trans=!r.trans;if(r.trans&&!r.transLang)r.transLang='영어'}
-      b.querySelector('.tg').classList.toggle('on',k==='poke'?r.poke!==false:!!r[k]);save();if(k==='trans'){const sm=b.querySelector('small');if(sm)sm.textContent=r.trans?`${r.transLang} + 한국어 번역`:'';else if(r.trans)b.firstElementChild.insertAdjacentHTML('beforeend',`<small>${esc(r.transLang)} + 한국어 번역</small>`)}return}
+    if(b.dataset.t){const k=b.dataset.t;if(k==='mute')r.mute=!r.mute;else if(k==='poke')r.poke=r.poke===false;else if(k==='sns')r.sns=r.sns===false;else if(k==='trans'){r.trans=!r.trans;if(r.trans&&!r.transLang)r.transLang='영어'}
+      b.querySelector('.tg').classList.toggle('on',k==='poke'?r.poke!==false:k==='sns'?r.sns!==false:!!r[k]);save();if(k==='trans'){const sm=b.querySelector('small');if(sm)sm.textContent=r.trans?`${r.transLang} + 한국어 번역`:'';else if(r.trans)b.firstElementChild.insertAdjacentHTML('beforeend',`<small>${esc(r.transLang)} + 한국어 번역</small>`)}return}
     const a=b.dataset.a;if(a==='back')return history.back();
     if(a==='edit'){closeInfo();roomSheet(r)}else if(a==='album'){openAlbum()}else if(a==='dd'){ddEdit(r)}else if(a==='menu'){closeInfo();$('#bMenu').click()}};
 }
@@ -1763,6 +1913,7 @@ function setSheet(pg){
   <div class="two" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label class="f"><span>기본 내 이름</span><input id="sMe" value="${esc(st.me)}"></label>
     <label class="f"><span>기억할 말풍선 수</span><input id="sCtx" type="number" min="4" step="10" value="${st.ctx}"></label>
+    <label class="f"><span>SNS 게시물</span><select id="sSns">${['끄기','가끔 (하루 1~2개)','보통 (하루 3개)','자주 (하루 6개)'].map((t,i)=>`<option value="${i}"${(st.snsFreq??2)===i?' selected':''}>${t}</option>`).join('')}</select></label>
   </div>
   <label class="f"><span>공통 채팅 규칙</span><textarea id="sRule" style="min-height:150px">${esc(st.rule)}</textarea><small><button id="sReset" style="color:#5b7da3;font-size:12px">기본값으로 되돌리기</button></small></label>
   <label class="f"><span>수위 지침 (직접 입력)</span><textarea id="sNsfw" style="min-height:120px" placeholder="수위 단계를 2 이상으로 둔 채팅방에서만 적용돼요. 원하는 묘사 방식을 자유롭게 적으세요.">${esc(st.nsfwRule||'')}</textarea><small>글 안에 {{char}}라고 쓰면 캐릭터 이름, {{user}}라고 쓰면 내 이름으로 자동으로 바뀌어요.</small></label>
@@ -1849,7 +2000,7 @@ function setSheet(pg){
     q('#sFont').onchange=()=>{st.font=q('#sFont').value;save();applyFont()};
     q('#sFz').onchange=()=>{st.fz=+q('#sFz').value;save();applyFont();if(curId)render()};
     q('#sReset').onclick=e=>{e.preventDefault();q('#sRule').value=RULE};
-    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,extra:q('#nExtra').value.trim(),tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,rule:q('#sRule').value.trim()||RULE,nsfwRule:q('#sNsfw').value});save();closeSheet();toast('저장했어요')};
+    const doSave=()=>{keep();st.nai=Object.assign(st.nai,naiVals(),{auto:q('#nAuto').checked,extra:q('#nExtra').value.trim(),tagProv:q('#nTP').value,tagModel:q('#nTM').value.trim()});Object.assign(st,{prov,keys,models,base:q('#sBase').value.trim(),temp:+q('#sTemp').value||0,max:+q('#sMax').value||1024,wait:Math.max(0,+q('#sWait').value||0),me:q('#sMe').value.trim()||'나',ctx:+q('#sCtx').value||80,snsFreq:+q('#sSns').value,rule:q('#sRule').value.trim()||RULE,nsfwRule:q('#sNsfw').value});save();closeSheet();toast('저장했어요')};
     s.querySelectorAll('.sOk').forEach(b=>b.onclick=doSave);
     const b2u=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
     const ser=async v=>v instanceof Blob?{__blob:await b2u(v)}:Array.isArray(v)?Promise.all(v.map(ser)):v&&typeof v==='object'?Object.fromEntries(await Promise.all(Object.entries(v).map(async([k,x])=>[k,await ser(x)]))):v;
@@ -1866,7 +2017,7 @@ function setSheet(pg){
 }
 
 renderList();setTab('frd');
-{const NOTE='공통 채팅 규칙을 더 현실적으로 바꿨어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
+{const NOTE='SNS 탭이 생겼어요! 캐릭터들이 게시물을 올리고 댓글을 달아요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
