@@ -729,7 +729,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .igpc{display:flex;gap:18px;margin-top:6px}
 .igpc span{display:flex;flex-direction:column;font-size:13.5px;color:#333}
 .igpc span b{font-size:16px}
-.igpb{font-size:14.5px;margin-top:10px;line-height:1.45;color:#222}
+.igpb{font-size:14.5px;margin-top:10px;line-height:1.45;color:#222;white-space:pre-line}
 .igpbtn{display:flex;gap:8px;margin-top:12px}
 .igpbtn button{flex:1;background:#efeff2;border-radius:10px;padding:9px;font-weight:600;font-size:14.5px}
 
@@ -805,7 +805,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.17-113';
+const KEY='aitalk.v1',VER='2026.12.17-114';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -1679,10 +1679,10 @@ function igCharSet(id){const r=S.rooms.find(x=>x.id===id);if(!r)return;sheet(`<h
   <label class="chk"><input type="checkbox" id="ciOn"${snsOn(r)?' checked':''}>게시물 올리기 · 댓글 달기</label>
   <button class="ok" id="ciOk">저장</button>`,s=>{s.querySelector('#ciGen').onclick=async e=>{e.target.textContent='만드는 중…';const j=await igGenProfile(r,true);if(j){s.querySelector('#ciH').value=j.handle||'';s.querySelector('#ciB').value=j.bio||''}e.target.textContent='캐릭터에 맞게 자동으로 만들기'};
   s.querySelector('#ciOk').onclick=()=>{r.igName=s.querySelector('#ciN').value.trim();r.igHandle=s.querySelector('#ciH').value.trim().replace(/\s+/g,'_');r.igBio=s.querySelector('#ciB').value.trim();r.sns=s.querySelector('#ciOn').checked;save();closeSheet();renderSNS()}})}
-async function igGenProfile(r,force){if(!force){r.igTry=1;save()}
-  try{const j=jx(await llm(`너는 캐릭터의 인스타그램 계정을 만들어 주는 도우미다. 캐릭터 설정을 보고, 이 캐릭터가 실제로 인스타 계정을 만든다면 쓸 법한 사용자 이름과 소개를 만든다.\n- handle: 영문 소문자, 숫자, 마침표, 밑줄만. 4~20자. 본명을 그대로 쓰지 않아도 되고, 캐릭터 취향이나 별명이 드러나면 좋다.\n- bio: 1~2줄. 캐릭터 말투와 성격대로. 설정을 설명하지 말고 실제 사람이 쓴 소개처럼. 이모지는 성격에 맞을 때만.\nJSON만 출력: {"handle":"...","bio":"..."}`,[{role:'user',content:`[${r.name} 설정]\n${(r.prompt||'').slice(0,3000)}`}],{max:400}));
+async function igGenProfile(r,force){if(!force){if(r.igTry&&r.igV!==2&&r.igBio)r.igAutoBio=1;r.igTry=1;r.igV=2;save()}
+  try{const j=jx(await llm(`너는 캐릭터의 인스타그램 계정을 만들어 주는 도우미다. 캐릭터 설정을 보고, 이 캐릭터가 실제로 인스타 계정을 만든다면 쓸 법한 사용자 이름과 소개를 만든다.\n- handle: 영문 소문자, 숫자, 마침표, 밑줄만. 4~20자. 본명을 그대로 쓰지 않아도 되고, 캐릭터 취향이나 별명이 드러나면 좋다.\n- bio: 인스타그램 프로필 소개 스타일. 문장이나 말 걸기("~해요", "연락 주세요" 같은 카톡 상태메시지체)는 쓰지 않는다. 1~3줄의 짧은 키워드·조각으로 쓴다: 취향, 좋아하는 것, 생일/숫자, 소속 이니셜, 짧은 영어 문구, 기호(·, /, ✦, ⌁, ☾ 등), 이모지 한두 개. 줄바꿈은 \\n. 캐릭터 성격에 맞는 분위기로.\n  예: "☾ 2526 · seoul\\n🍋 sour > sweet", "autumnus / 02\\nno caffeine no life", "♡ 0101\\n잠 부족 🐈‍⬛"\nJSON만 출력: {"handle":"...","bio":"..."}`,[{role:'user',content:`[${r.name} 설정]\n${(r.prompt||'').slice(0,3000)}`}],{max:400}));
     const h=String(j.handle||'').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,24),b=String(j.bio||'').trim();
-    if(!force){if(!r.igHandle&&h)r.igHandle=h;if(!r.igBio&&b)r.igBio=b;save();renderSNS()}return{handle:h,bio:b}}catch(e){if(force)toast('만들지 못했어요');return null}}
+    if(!force){if(!r.igHandle&&h)r.igHandle=h;if((!r.igBio||r.igAutoBio)&&b){r.igBio=b;r.igAutoBio=1}r.igV=2;save();renderSNS()}return{handle:h,bio:b}}catch(e){if(force)toast('만들지 못했어요');return null}}
 function igAccounts(){sheet(`<h3><span>설정</span><button class="x">닫기</button></h3><p class="tip" style="margin:0 0 6px">게시물을 올리고 댓글을 달 캐릭터를 골라요.</p><div class="grp">${S.rooms.map(r=>`<label class="chk" style="margin:0;border-radius:0;border-bottom:1px solid #eee"><input type="checkbox" data-r="${r.id}"${snsOn(r)?' checked':''}><span style="display:flex;align-items:center;gap:10px"><img src="${esc(r.img||IGDEF)}" style="width:32px;height:32px;border-radius:50%;object-fit:cover">${esc(r.igHandle||r.name)}</span></label>`).join('')}</div><button class="sub" id="ciEd" style="margin-top:12px">내 프로필 편집</button>`,s=>{
   s.querySelectorAll('[data-r]').forEach(c=>c.onchange=()=>{const r=S.rooms.find(x=>x.id===c.dataset.r);if(r){r.sns=c.checked;save();renderSNS()}});s.querySelector('#ciEd').onclick=()=>{closeSheet();igEditMe()}})}
 function renderSNS(){if(!igOn())return;if(igView==='edit')return;igHead();const box=$('#igBody'),sn=SN(),mp=igMe();
@@ -1697,7 +1697,7 @@ function renderSNS(){if(!igOn())return;if(igView==='edit')return;igHead();const 
     box.innerHTML=`<div class="igs">알림</div>`+(acts.slice(0,60).map(a=>{const w=who(a.like||a.c.by);return `<button class="iga" data-open="${a.p.id}"><img src="${esc(w.img)}" alt=""><span><b>${esc(w.name)}</b>님이 ${a.like?'회원님의 게시물을 좋아합니다':'댓글을 남겼습니다: '+esc(a.c.text)} <time>${ago2(a.c.ts)}</time></span></button>`}).join('')||'<p class="tip" style="padding:20px">아직 알림이 없어요</p>')}
   else if(igView.startsWith('p:')){const id=igView.slice(2),isMe=id==='me',w=who(id),r=isMe?null:S.rooms.find(x=>x.id===id);const ps=all.filter(p=>p.by===id);
     const bio=isMe?mp.bio:(r&&r.igBio)||'';
-    const dn=isMe?mp.name:(r&&(r.igName||r.name));if(r&&!r.igBio&&!r.igTry)igGenProfile(r);const fol=S.rooms.filter(snsOn).length+(isMe?0:1);
+    const dn=isMe?mp.name:(r&&(r.igName||r.name));if(r&&((!r.igBio&&!r.igTry)||(r.igTry&&r.igV!==2)))igGenProfile(r);const fol=S.rooms.filter(snsOn).length+(isMe?0:1);
     box.innerHTML=`<div class="igp"><div class="igpt"><div class="igpav">${isMe&&!mp.img?`<button data-h="edit" class="igcam"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="15" height="12" rx="3"/><circle cx="10.5" cy="13" r="3"/><path d="M8 7l1.3-2h2.4L13 7M19 4.5v4M17 6.5h4"/></svg></button>`:`<img src="${esc(w.img)}" alt="">`}</div><div class="igpc"><span><b>${ps.length}</b>게시물</span><span><b>${fol}</b>팔로워</span><span><b>${fol}</b>팔로잉</span></div></div>${dn&&(isMe?dn:dn!==w.name)?`<p class="igpd">${esc(dn)}</p>`:''}${bio?`<p class="igpb">${esc(bio)}</p>`:''}
     <div class="igpbtn">${isMe?`<button data-h="edit">프로필 편집</button><button data-h="set">계정 설정</button>`:`<button class="fol">팔로잉</button><button data-dm="${id}">메시지</button>`}</div></div><div class="igtabs"><span class="on"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></span></div><div class="igg">${ps.map(tileHTML).join('')||'<p class="tip" style="padding:20px">게시물이 없어요</p>'}</div>`}
   else if(igView.startsWith('post:')){const p=sn.posts.find(x=>x.id===igView.slice(5));box.innerHTML=p?postHTML(p):''}
@@ -2199,7 +2199,7 @@ function setSheet(pg){
 }
 
 renderList();setTab('frd');
-{const NOTE='SNS 댓글을 인스타처럼 바꾸고 캐릭터 소개를 자동으로 만들어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
+{const NOTE='캐릭터 SNS 소개를 인스타 느낌으로 다시 만들어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
