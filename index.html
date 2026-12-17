@@ -732,6 +732,30 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 .igpbtn{display:flex;gap:8px;margin-top:12px}
 .igpbtn button{flex:1;background:#efeff2;border-radius:10px;padding:9px;font-weight:600;font-size:14.5px}
 
+
+.igh{min-height:52px}
+.igh>b.igt2{display:flex;align-items:center;gap:4px;font-size:19px;font-weight:700}
+.igt2 svg{width:17px;height:17px;fill:none;stroke:#111;stroke-width:2}
+.igdot{position:absolute;top:6px;right:5px;width:9px;height:9px;border-radius:50%;background:#ff3040}
+.igpav img,.igcam{width:88px;height:88px;border-radius:50%;object-fit:cover;display:block}
+.igcam{background:#eff0f3;display:grid;place-items:center}
+.igcam svg{width:34px;height:34px;fill:none;stroke:#4a5bf2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.igpt{gap:26px}
+.igpc{flex:1;justify-content:space-around;margin:0}
+.igpd{font-size:14.5px;font-weight:600;margin-top:10px}
+.igtabs{display:flex;justify-content:center;border-bottom:1px solid #efefef}
+.igtabs span{padding:10px 40px;border-bottom:1.5px solid #111}
+.igtabs svg{width:24px;height:24px;fill:none;stroke:#111;stroke-width:1.8}
+.ige{padding:0 0 30px}
+.igeav{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0 18px;border-bottom:1px solid #efefef}
+.igeav img{width:96px;height:96px;border-radius:50%;object-fit:cover}
+.igeav label,.igeav button{color:#4a5bf2;font-weight:600;font-size:15px;cursor:pointer}
+.igeav button{color:#ff3040;font-weight:500;font-size:14px}
+.iger{display:flex;align-items:flex-start;gap:12px;padding:0 16px}
+.iger span{width:92px;flex:none;font-size:16px;padding:14px 0}
+.iger input,.iger textarea{flex:1;border:0;border-bottom:1px solid #efefef;padding:14px 0;font-size:16px;outline:none;background:none;font-family:inherit;resize:none}
+.igeok{display:block;margin:22px 16px 0;width:calc(100% - 32px);background:#4a5bf2;color:#fff;font-weight:600;border-radius:12px;padding:13px;font-size:15.5px}
+
 </style>
 <div id="ov"><div id="sheet"></div></div>
 <div id="drw"><div class="dwbg"></div><aside class="dwp"><div class="dwtop"><button class="dwx" aria-label="닫기">✕</button></div><div id="dwbody"></div></aside></div>
@@ -739,7 +763,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <div id="nb" hidden><span class="nbav"><img alt=""><i></i></span><span class="nbt"><b></b><span></span></span><time>지금</time></div>
 <div id="view"><div class="vt"><button id="vClose" aria-label="닫기">✕</button><span id="vInfo"></span><span style="width:40px"></span></div><button class="vn vp" id="vPrev" aria-label="이전">‹</button><img alt=""><button class="vn vx" id="vNext" aria-label="다음">›</button><p id="vCap">이미지를 길게 누르면 저장할 수 있어요</p></div>
 <div id="info"></div>
-<div id="ig"><header class="igh"><button id="igNew" aria-label="새 게시물"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><b class="igl">Moments</b><button id="igAct" aria-label="활동"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.8 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.2 0 5.4 2.8 4.2 6.2C19.5 15.4 12 20 12 20z"/></svg><i id="igDot" hidden></i></button></header>
+<div id="ig"><header class="igh" id="igHd"></header>
 <div id="igBody"></div>
 <nav class="ign"><button data-v="home" class="on" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg></button><button data-v="explore" aria-label="탐색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button><button data-v="dm" aria-label="메시지"><svg viewBox="0 0 24 24"><path d="M21 3.5L10 14M21 3.5l-6.5 17-4.5-6.5-6.5-4.5z"/></svg><i id="igDm" hidden></i></button><button data-v="me" aria-label="내 프로필"><img id="igMe" alt=""></button></nav></div>
 <div id="album"><header class="top"><button class="ib" id="aBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>사진<small id="aCnt"></small></h2></header><div id="abody"></div></div>
@@ -749,7 +773,7 @@ input,textarea,select{font:inherit;font-size:16px;letter-spacing:-.02em;color:in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='aitalk.v1',VER='2026.12.17-111';
+const KEY='aitalk.v1',VER='2026.12.17-112';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#a9bcd0'/><circle cx='20' cy='16' r='7' fill='#fff'/><path d='M6 40c1.5-9 7.5-13 14-13s12.5 4 14 13z' fill='#fff'/></svg>");
 const PROV={
   openai:{label:'OpenAI (GPT)',base:'https://api.openai.com/v1',model:'gpt-4.1-mini'},
@@ -1521,7 +1545,9 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 /* ===== SNS (인스타 스타일) ===== */
 const SN=()=>{S.sns=S.sns||{posts:[],at:0};return S.sns};
 function myProf(){const p=(S.personas||[]).find(x=>x.id===S.set.lastPid)||(S.personas||[])[0];return{name:(p&&p.name)||S.set.me||'나',img:p&&p.img}}
-function who(by){if(by==='me'){const m=myProf();return{name:m.name,img:m.img||iniAv(m.name)}}const r=S.rooms.find(x=>x.id===by);return r?{name:r.name,img:r.img||iniAv(r.name),r}:{name:'(삭제됨)',img:iniAv('?')}}
+const IGDEF="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eff0f3"/><circle cx="50" cy="39" r="17" fill="#878b94"/><path d="M17 88c5-17 18-26 33-26s28 9 33 26" fill="#878b94"/></svg>');
+function igMe(){const sn=SN();sn.me=sn.me||{};const mp=myProf();return{handle:sn.me.handle||mp.name,name:sn.me.name||'',bio:sn.me.bio||'',img:sn.me.img||''}}
+function who(by){if(by==='me'){const m=igMe();return{name:m.handle,img:m.img||IGDEF}}const r=S.rooms.find(x=>x.id===by);return r?{name:r.igHandle||r.name,img:r.img||IGDEF,r}:{name:'(삭제됨)',img:IGDEF}}
 const snsOn=r=>r.sns!==false;
 function ago2(t){const d=(Date.now()-t)/60000;if(d<1)return'방금';if(d<60)return Math.floor(d)+'분 전';if(d<1440)return Math.floor(d/60)+'시간 전';if(d<10080)return Math.floor(d/1440)+'일 전';const x=new Date(t);return`${x.getMonth()+1}월 ${x.getDate()}일`}
 function jx(t,arr){const o=arr?'[':'{',c=arr?']':'}';const a=t.indexOf(o),b=t.lastIndexOf(c);if(a<0||b<a)throw new Error('결과를 읽지 못했어요');return JSON.parse(t.slice(a,b+1))}
@@ -1580,10 +1606,10 @@ function snsTick(force){
 setTimeout(snsTick,8000);setInterval(snsTick,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(snsTick,6000)});
 let igView='home',igSeen=0;
 const igOn=()=>$('#ig').classList.contains('on');
-function igBump(){if(igView!=='act')$('#igDot').hidden=false}
+let igNew=false;function igBump(){if(igView!=='act'){igNew=true;if(igView==='home')igHead()}}
 function openIG(){const el=$('#ig');if(!el.classList.contains('on')){el.classList.add('on');history.pushState({ig:1},'')}igGo('home')}
 function closeIG(){$('#ig').classList.remove('on')}
-function igGo(v){igView=v;document.querySelectorAll('.ign [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v.startsWith('p:')&&b.dataset.v==='me'&&v==='p:me')));renderSNS();$('#igBody').scrollTop=0}
+function igGo(v){igView=v;if(v==='act')igNew=false;document.querySelectorAll('.ign [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v.startsWith('p:')&&b.dataset.v==='me'&&v==='p:me')));renderSNS();$('#igBody').scrollTop=0}
 function postHTML(p){const a=who(p.by),liked=p.likes.includes('me'),n=p.likes.length;
   let media='';
   if(p.pm){if(p.pm.img){const u=picURL(p.pm.img);media=`<div class="pmd" data-lk="${p.id}">${u?`<img src="${u}" alt="">`:''}${p.pm.gen==='wait'?'<span class="rgo"><span class="spn"></span></span>':''}</div>`}
@@ -1596,10 +1622,36 @@ function postHTML(p){const a=who(p.by),liked=p.likes.includes('me'),n=p.likes.le
   ${ln?`<p class="plk">${ln}</p>`:''}${p.pm&&p.text?`<p class="pcap"><b>${esc(a.name)}</b> ${esc(p.text)}</p>`:''}
   ${p.comments.length>2?`<button class="pall" data-cm="${p.id}">댓글 ${p.comments.length}개 모두 보기</button>`:''}${cs}<time>${ago2(p.ts)}</time></article>`}
 function tileHTML(p){const u=p.pm&&p.pm.img&&picURL(p.pm.img);return `<button class="igt" data-open="${p.id}">${u?`<img src="${u}" alt="">`:`<span>${esc(p.text||((p.pm&&p.pm.t.match(PR)||[])[1])||'')}</span>`}${p.pm&&!p.pm.img?'':''}</button>`}
-function renderSNS(){if(!igOn())return;const box=$('#igBody'),sn=SN(),mp=myProf();$('#igMe').src=mp.img||iniAv(mp.name);
+const IGI={plus:'<path d="M12 4.5v15M4.5 12h15"/>',heart:'<path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.8 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.2 0 5.4 2.8 4.2 6.2C19.5 15.4 12 20 12 20z"/>',back:'<path d="M15 5l-7 7 7 7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>'};
+const igb=(a,ic,ex='')=>`<button data-h="${a}" aria-label="${a}"><svg viewBox="0 0 24 24">${IGI[ic]}</svg>${ex}</button>`;
+function igHead(){const h=$('#igHd'),v=igView;
+  if(v==='home')h.innerHTML=igb('new','plus')+'<b class="igl">Moments</b>'+igb('act','heart',igNew?'<i class="igdot"></i>':'');
+  else if(v==='p:me')h.innerHTML=igb('new','plus')+`<b class="igt2"><svg viewBox="0 0 24 24">${IGI.lock}</svg>${esc(igMe().handle)}</b>`+igb('set','menu');
+  else if(v.startsWith('p:'))h.innerHTML=igb('back','back')+`<b class="igt2">${esc(who(v.slice(2)).name)}</b>`+igb('cset','more');
+  else if(v==='edit')h.innerHTML=igb('back','back')+'<b class="igt2">프로필 편집</b><span style="width:40px"></span>';
+  else h.innerHTML=igb('back','back')+`<b class="igt2">${v==='explore'?'탐색':v==='act'?'알림':'게시물'}</b><span style="width:40px"></span>`;
+  $('#igMe').src=igMe().img||IGDEF}
+function igEditMe(){igView='edit';igHead();const m=igMe();
+  $('#igBody').innerHTML=`<div class="ige"><div class="igeav"><img id="igeImg" src="${esc(m.img||IGDEF)}" alt=""><label>사진 수정<input type="file" accept="image/*" id="igeF" hidden></label>${m.img?'<button id="igeDel">사진 삭제</button>':''}</div>
+  <label class="iger"><span>이름</span><input id="igeN" value="${esc(m.name)}" placeholder="이름"></label>
+  <label class="iger"><span>사용자 이름</span><input id="igeH" value="${esc(m.handle)}" placeholder="사용자 이름" autocapitalize="off" spellcheck="false"></label>
+  <label class="iger"><span>소개</span><textarea id="igeB" placeholder="소개" rows="2">${esc(m.bio)}</textarea></label>
+  <button class="igeok" id="igeOk">완료</button></div>`;
+  const b=$('#igBody');let img=m.img;
+  b.querySelector('#igeF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await cropImg(await loadFile(f));if(c){img=c;b.querySelector('#igeImg').src=c}}catch(_){toast('사진을 열 수 없어요')}};
+  const del=b.querySelector('#igeDel');if(del)del.onclick=()=>{img='';b.querySelector('#igeImg').src=IGDEF};
+  b.querySelector('#igeOk').onclick=()=>{const sn=SN();sn.me={name:b.querySelector('#igeN').value.trim(),handle:b.querySelector('#igeH').value.trim().replace(/\s+/g,'_'),bio:b.querySelector('#igeB').value.trim(),img};save();toast('프로필을 저장했어요');igGo('p:me')}}
+function igCharSet(id){const r=S.rooms.find(x=>x.id===id);if(!r)return;sheet(`<h3><span>${esc(r.name)} 계정</span><button class="x">닫기</button></h3>
+  <label class="f"><span>사용자 이름</span><input id="ciH" value="${esc(r.igHandle||'')}" placeholder="${esc(r.name)}" autocapitalize="off" spellcheck="false"></label>
+  <label class="f"><span>소개</span><textarea id="ciB" style="min-height:70px" placeholder="비우면 캐릭터 설정 첫 줄을 써요">${esc(r.igBio||'')}</textarea></label>
+  <label class="chk"><input type="checkbox" id="ciOn"${snsOn(r)?' checked':''}>게시물 올리기 · 댓글 달기</label>
+  <button class="ok" id="ciOk">저장</button>`,s=>{s.querySelector('#ciOk').onclick=()=>{r.igHandle=s.querySelector('#ciH').value.trim().replace(/\s+/g,'_');r.igBio=s.querySelector('#ciB').value.trim();r.sns=s.querySelector('#ciOn').checked;save();closeSheet();renderSNS()}})}
+function igAccounts(){sheet(`<h3><span>설정</span><button class="x">닫기</button></h3><p class="tip" style="margin:0 0 6px">게시물을 올리고 댓글을 달 캐릭터를 골라요.</p><div class="grp">${S.rooms.map(r=>`<label class="chk" style="margin:0;border-radius:0;border-bottom:1px solid #eee"><input type="checkbox" data-r="${r.id}"${snsOn(r)?' checked':''}><span style="display:flex;align-items:center;gap:10px"><img src="${esc(r.img||IGDEF)}" style="width:32px;height:32px;border-radius:50%;object-fit:cover">${esc(r.igHandle||r.name)}</span></label>`).join('')}</div><button class="sub" id="ciEd" style="margin-top:12px">내 프로필 편집</button>`,s=>{
+  s.querySelectorAll('[data-r]').forEach(c=>c.onchange=()=>{const r=S.rooms.find(x=>x.id===c.dataset.r);if(r){r.sns=c.checked;save();renderSNS()}});s.querySelector('#ciEd').onclick=()=>{closeSheet();igEditMe()}})}
+function renderSNS(){if(!igOn())return;if(igView==='edit')return;igHead();const box=$('#igBody'),sn=SN(),mp=igMe();
   const rs=S.rooms.filter(snsOn),all=[...sn.posts].sort((a,b)=>b.ts-a.ts);
   if(igView==='home'){
-    const st=`<div class="stories"><button data-new="1"><span class="me"><img src="${esc(mp.img||iniAv(mp.name))}" alt=""><i>+</i></span><small>내 스토리</small></button>${rs.map(r=>`<button data-pf="${r.id}"><span><img src="${esc(r.img||iniAv(r.name))}" alt=""></span><small>${esc(r.name)}</small></button>`).join('')}</div>`;
+    const st=`<div class="stories"><button data-new="1"><span class="me"><img src="${esc(mp.img||IGDEF)}" alt=""><i>+</i></span><small>내 스토리</small></button>${rs.map(r=>`<button data-pf="${r.id}"><span><img src="${esc(r.img||IGDEF)}" alt=""></span><small>${esc(who(r.id).name)}</small></button>`).join('')}</div>`;
     box.innerHTML=`<div class="ptr" id="ptr">${snsBusy?'<span class="spn"></span>':''}</div>`+st+(all.length?all.map(postHTML).join(''):`<div class="empty"><b>아직 게시물이 없어요</b>캐릭터들이 하루에 몇 번 알아서 올려요.<br>화면을 아래로 당기면 새 게시물을 불러와요.</div>`)}
   else if(igView==='explore'){const ps=all.filter(p=>p.pm);box.innerHTML=`<div class="igs">탐색</div><div class="igg">${ps.map(tileHTML).join('')||'<p class="tip" style="padding:20px">아직 사진이 없어요</p>'}</div>`}
   else if(igView==='act'){const acts=[];for(const p of sn.posts)for(const c of p.comments)if(c.by!=='me'&&(p.by==='me'||c.re&&p.comments.some(x=>x.id===c.re&&x.by==='me')||p.comments.some(x=>x.by==='me')))acts.push({p,c});
@@ -1607,10 +1659,10 @@ function renderSNS(){if(!igOn())return;const box=$('#igBody'),sn=SN(),mp=myProf(
     acts.sort((a,b)=>b.c.ts-a.c.ts);
     box.innerHTML=`<div class="igs">알림</div>`+(acts.slice(0,60).map(a=>{const w=who(a.like||a.c.by);return `<button class="iga" data-open="${a.p.id}"><img src="${esc(w.img)}" alt=""><span><b>${esc(w.name)}</b>님이 ${a.like?'회원님의 게시물을 좋아합니다':'댓글을 남겼습니다: '+esc(a.c.text)} <time>${ago2(a.c.ts)}</time></span></button>`}).join('')||'<p class="tip" style="padding:20px">아직 알림이 없어요</p>')}
   else if(igView.startsWith('p:')){const id=igView.slice(2),isMe=id==='me',w=who(id),r=isMe?null:S.rooms.find(x=>x.id===id);const ps=all.filter(p=>p.by===id);
-    const bio=isMe?'':((r&&r.prompt||'').split('\n').map(x=>x.replace(/^[-·\[\]\s]+/,'').trim()).find(x=>x&&x.length>4)||'').slice(0,60);
-    const fol=S.rooms.filter(snsOn).length+(isMe?0:1);
-    box.innerHTML=`<div class="igp"><div class="igpt"><img src="${esc(w.img)}" alt=""><div class="igpn"><b>${esc(w.name)}</b><div class="igpc"><span><b>${ps.length}</b>게시물</span><span><b>${fol}</b>팔로워</span><span><b>${fol}</b>팔로잉</span></div></div></div>${bio?`<p class="igpb">${esc(bio)}</p>`:''}
-    <div class="igpbtn">${isMe?`<button data-new="1">새 게시물</button>`:`<button class="fol">팔로잉</button><button data-dm="${id}">메시지</button>`}</div></div><div class="igg">${ps.map(tileHTML).join('')||'<p class="tip" style="padding:20px">게시물이 없어요</p>'}</div>`}
+    const bio=isMe?mp.bio:(r&&r.igBio)||((r&&r.prompt||'').split('\n').map(x=>x.replace(/^[-·\[\]\s]+/,'').trim()).find(x=>x&&x.length>4)||'').slice(0,60);
+    const dn=isMe?mp.name:(r&&r.name);const fol=S.rooms.filter(snsOn).length+(isMe?0:1);
+    box.innerHTML=`<div class="igp"><div class="igpt"><div class="igpav">${isMe&&!mp.img?`<button data-h="edit" class="igcam"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="15" height="12" rx="3"/><circle cx="10.5" cy="13" r="3"/><path d="M8 7l1.3-2h2.4L13 7M19 4.5v4M17 6.5h4"/></svg></button>`:`<img src="${esc(w.img)}" alt="">`}</div><div class="igpc"><span><b>${ps.length}</b>게시물</span><span><b>${fol}</b>팔로워</span><span><b>${fol}</b>팔로잉</span></div></div>${dn&&(isMe?dn:dn!==w.name)?`<p class="igpd">${esc(dn)}</p>`:''}${bio?`<p class="igpb">${esc(bio)}</p>`:''}
+    <div class="igpbtn">${isMe?`<button data-h="edit">프로필 편집</button><button data-h="set">계정 설정</button>`:`<button class="fol">팔로잉</button><button data-dm="${id}">메시지</button>`}</div></div><div class="igtabs"><span class="on"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></span></div><div class="igg">${ps.map(tileHTML).join('')||'<p class="tip" style="padding:20px">게시물이 없어요</p>'}</div>`}
   else if(igView.startsWith('post:')){const p=sn.posts.find(x=>x.id===igView.slice(5));box.innerHTML=p?postHTML(p):''}
   $('#igDm').hidden=!S.rooms.some(isUnread);
 }
@@ -1628,8 +1680,8 @@ function newPostSheet(){let img='';sheet(`<h3><span>새 게시물</span><button 
     SN().posts.push(post);save();closeSheet();igGo('home');setTimeout(()=>snsReact(post),3000)}})}
 $('#ig').addEventListener('click',e=>{
   const nv=e.target.closest('.ign [data-v]');if(nv){const v=nv.dataset.v;if(v==='dm'){igView='home';history.back();return}if(v==='me')return igGo('p:me');return igGo(v)}
-  if(e.target.closest('#igNew')||e.target.closest('[data-new]'))return newPostSheet();
-  if(e.target.closest('#igAct')){$('#igDot').hidden=true;return igGo('act')}
+  const hb=e.target.closest('[data-h]');if(hb){const a=hb.dataset.h;if(a==='new')return newPostSheet();if(a==='act'){igNew=false;return igGo('act')}if(a==='back')return igGo('home');if(a==='edit')return igEditMe();if(a==='set')return igAccounts();if(a==='cset')return igCharSet(igView.slice(2));return}
+  if(e.target.closest('[data-new]'))return newPostSheet();
   const lk=e.target.closest('[data-like]');if(lk){const p=SN().posts.find(x=>x.id===lk.dataset.like);if(!p)return;const i=p.likes.indexOf('me');if(i<0)p.likes.unshift('me');else p.likes.splice(i,1);save();renderSNS();return}
   const sv=e.target.closest('[data-sv]');if(sv){const p=SN().posts.find(x=>x.id===sv.dataset.sv);if(p){p.saved=!p.saved;save();renderSNS()}return}
   const cm=e.target.closest('[data-cm]');if(cm)return openComments(cm.dataset.cm);
@@ -2095,7 +2147,7 @@ function setSheet(pg){
 }
 
 renderList();setTab('frd');
-{const NOTE='SNS를 인스타 같은 따로 화면으로 바꿨어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
+{const NOTE='SNS 내 프로필 편집과 캐릭터별 게시물 설정이 생겼어요';if(S.set.seenVer&&S.set.seenVer!==VER)setTimeout(()=>toast('✨ 업데이트 · '+NOTE,4500),700);if(S.set.seenVer!==VER){S.set.seenVer=VER;save()}}
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
